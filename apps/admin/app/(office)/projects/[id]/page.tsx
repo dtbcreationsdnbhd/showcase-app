@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import ContentFrame from "@/components/office/ContentFrame";
+import DetailMediaRail from "@/components/office/DetailMediaRail";
 import EditProjectButton from "@/components/office/EditProjectButton";
 import ProjectPreview from "@/components/office/ProjectPreview";
 import FeatureMark from "@/components/office/FeatureMark";
@@ -147,15 +148,7 @@ function ProjectSheet({ project }: { project: ShowcaseProject }) {
           {details.length === 0 ? (
             <Muted>No detail photos yet</Muted>
           ) : (
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
-              {details.map((photo) => (
-                <PhotoCard
-                  key={`${photo.label}-${photo.url}`}
-                  url={photo.url}
-                  label={photo.label}
-                />
-              ))}
-            </Box>
+            <DetailMediaRail items={details} />
           )}
         </Box>
       </Box>

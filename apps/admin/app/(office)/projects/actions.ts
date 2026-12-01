@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { MAX_DETAIL_MEDIA, ownedProjectMediaPath } from "@/lib/project-media";
+import { ownedProjectMediaPath } from "@/lib/project-media";
 import { isProjectCategory, projectTable } from "@/lib/projects";
 import {
   MAX_PROJECT_FEATURES,
@@ -57,13 +57,6 @@ export async function createShowcaseProject(
     return { ok: false, message: "Could not save the project." };
   }
   const details = detailMedia.flatMap((item) => (item.ok && item.media ? [item.media] : []));
-
-  if (details.length > MAX_DETAIL_MEDIA) {
-    return {
-      ok: false,
-      message: `Detail media is limited to ${MAX_DETAIL_MEDIA} files.`,
-    };
-  }
 
   let table: ReturnType<typeof projectTable>;
   try {
@@ -233,13 +226,6 @@ export async function updateShowcaseProject(
   const keptDetailUrls = currentDetails.filter((url) =>
     keptDetailInputs.includes(url),
   );
-  if (keptDetailUrls.length + uploadedDetails.length > MAX_DETAIL_MEDIA) {
-    await discardUploads();
-    return {
-      ok: false,
-      message: `Detail media is limited to ${MAX_DETAIL_MEDIA} files.`,
-    };
-  }
 
   const mainUrl = uploadedMain?.url ?? keptMain;
   const detailUrls = [...keptDetailUrls, ...uploadedDetails.map((item) => item.url)];

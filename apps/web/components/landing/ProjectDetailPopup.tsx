@@ -2,7 +2,7 @@
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import ShowcaseMedia from "@/components/landing/ShowcaseMedia";
@@ -54,8 +54,8 @@ const PHOTO_H = (PHOTO_W * 1200) / 1800;
 const POPUP_SCALE_H = 540 / 0.78;
 const COL_GAP = 48;
 const TEXT_W = 860;
-const THUMB_GAP = 12;
-const THUMB_H = 86;
+const THUMB_GAP = 8;
+const THUMB_H = 58;
 const THUMB_W = THUMB_H * (PHOTO_W / PHOTO_H);
 
 const bodySx = {
@@ -140,31 +140,178 @@ function ProjectPhoto({
   );
 }
 
+function ThumbRail({
+  details,
+  mainSrc,
+  slide,
+  onSelect,
+}: {
+  details: string[];
+  mainSrc: string;
+  slide: number;
+  onSelect: (index: number) => void;
+}) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const [thumbW, setThumbW] = useState(0);
+  const visible = Math.min(4, details.length);
+  const maxIndex = Math.max(0, details.length - visible);
+  const canSlide = maxIndex > 0;
+  const gap = figmaPx(THUMB_GAP);
+  const step = thumbW + gap;
+
+  useLayoutEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const measure = () => {
+      const arrow = figmaPx(28);
+      const rowGap = figmaPx(8);
+      const inner = el.clientWidth - 2 * arrow - 2 * rowGap;
+      const next = (inner - 3 * gap) / 4;
+      setThumbW((current) => (Math.abs(current - next) < 0.5 ? current : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [gap]);
+
+  function nudge(direction: -1 | 1) {
+    setIndex((current) => Math.min(maxIndex, Math.max(0, current + direction)));
+  }
+
+  return (
+    <Box
+      ref={rowRef}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: `${figmaPx(8)}px`,
+        width: "100%",
+      }}
+    >
+      {canSlide ? (
+        <GalleryArrow
+          direction="prev"
+          placement="inline"
+          label="Scroll thumbnails back"
+          disabled={index === 0}
+          onClick={() => nudge(-1)}
+        />
+      ) : null}
+      <Box
+        sx={{
+          flex: "1 1 auto",
+          minWidth: 0,
+          overflow: "hidden",
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            gap: `${gap}px`,
+            width: "max-content",
+            transform: `translateX(-${index * step}px)`,
+            transition: "transform 280ms ease",
+          }}
+        >
+          {details.map((src, itemIndex) => {
+            const mediaIndex = mainSrc ? itemIndex + 1 : itemIndex;
+            const active = slide === mediaIndex;
+            return (
+              <Box
+                key={`${src}-${itemIndex}`}
+                component="button"
+                type="button"
+                aria-label={`Show media ${itemIndex + 1}`}
+                aria-current={active ? "true" : undefined}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onSelect(mediaIndex);
+                }}
+                sx={{
+                  position: "relative",
+                  flex: "0 0 auto",
+                  boxSizing: "border-box",
+                  width: thumbW > 0 ? thumbW : figmaPx(THUMB_W),
+                  height: thumbW > 0 ? thumbW * (THUMB_H / THUMB_W) : figmaPx(THUMB_H),
+                  p: 0,
+                  m: 0,
+                  overflow: "hidden",
+                  cursor: "pointer",
+                  appearance: "none",
+                  borderRadius: `${figmaPx(8)}px`,
+                  border: active
+                    ? "2px solid #F6C15A"
+                    : "1px solid rgba(255, 196, 92, 0.45)",
+                  boxShadow: active
+                    ? "0 0 12px rgba(255, 196, 92, 0.45)"
+                    : "none",
+                  bgcolor: "#120804",
+                  opacity: active ? 1 : 0.72,
+                  "&:hover": { opacity: 1 },
+                }}
+              >
+                <ShowcaseMedia
+                  src={src}
+                  alt=""
+                  sizes={`${Math.round(thumbW > 0 ? thumbW : figmaPx(THUMB_W))}px`}
+                  objectFit="contain"
+                  objectPosition="center"
+                  autoPlay={false}
+                />
+              </Box>
+            );
+          })}
+        </Box>
+      </Box>
+      {canSlide ? (
+        <GalleryArrow
+          direction="next"
+          placement="inline"
+          label="Scroll thumbnails forward"
+          disabled={index >= maxIndex}
+          onClick={() => nudge(1)}
+        />
+      ) : null}
+    </Box>
+  );
+}
+
 function GalleryArrow({
   direction,
   onClick,
+  label,
+  placement = "overlay",
+  disabled = false,
 }: {
   direction: "prev" | "next";
   onClick: () => void;
+  label?: string;
+  placement?: "overlay" | "inline";
+  disabled?: boolean;
 }) {
   const isPrev = direction === "prev";
+  const inline = placement === "inline";
   return (
     <Box
       component="button"
       type="button"
-      aria-label={isPrev ? "Previous media" : "Next media"}
+      aria-label={label ?? (isPrev ? "Previous media" : "Next media")}
+      disabled={disabled}
       onClick={(event) => {
         event.stopPropagation();
+        if (disabled) return;
         onClick();
       }}
       sx={{
-        position: "absolute",
-        top: "50%",
-        transform: "translateY(-50%)",
-        ...(isPrev ? { left: figmaPx(12) } : { right: figmaPx(12) }),
+        position: inline ? "relative" : "absolute",
+        top: inline ? undefined : "50%",
+        transform: inline ? undefined : "translateY(-50%)",
+        ...(inline ? { flexShrink: 0 } : isPrev ? { left: figmaPx(12) } : { right: figmaPx(12) }),
         zIndex: 3,
-        width: figmaPx(40),
-        height: figmaPx(40),
+        width: figmaPx(inline ? 28 : 40),
+        height: figmaPx(inline ? 28 : 40),
         p: 0,
         m: 0,
         border: "1px solid rgba(255, 255, 255, 0.18)",
@@ -175,9 +322,10 @@ function GalleryArrow({
         bgcolor: "rgba(8, 4, 12, 0.45)",
         backdropFilter: "blur(10px)",
         WebkitBackdropFilter: "blur(10px)",
-        cursor: "pointer",
+        cursor: disabled ? "default" : "pointer",
         appearance: "none",
         color: "#FFFFFF",
+        opacity: disabled ? 0.35 : 1,
         transition: "background-color 160ms ease, border-color 160ms ease",
         "&:hover": {
           bgcolor: "rgba(8, 4, 12, 0.68)",
@@ -763,63 +911,12 @@ export default function ProjectDetailPopup({
                 ) : null}
               </Box>
               {details.length > 0 ? (
-                <Box
-                  sx={{
-                    display: "flex",
-                    gap: `${figmaPx(THUMB_GAP)}px`,
-                    width: "100%",
-                    overflowX: "auto",
-                    pb: `${figmaPx(2)}px`,
-                  }}
-                >
-                  {details.map((src, index) => {
-                    const mediaIndex = mainSrc ? index + 1 : index;
-                    const active = slide === mediaIndex;
-                    return (
-                      <Box
-                        key={`${src}-${index}`}
-                        component="button"
-                        type="button"
-                        aria-label={`Show media ${index + 1}`}
-                        aria-current={active ? "true" : undefined}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          goTo(mediaIndex);
-                        }}
-                        sx={{
-                          position: "relative",
-                          flex: "0 0 auto",
-                          width: figmaPx(THUMB_W),
-                          height: figmaPx(THUMB_H),
-                          p: 0,
-                          m: 0,
-                          overflow: "hidden",
-                          cursor: "pointer",
-                          appearance: "none",
-                          borderRadius: `${figmaPx(10)}px`,
-                          border: active
-                            ? "2px solid #F6C15A"
-                            : "1px solid rgba(255, 196, 92, 0.45)",
-                          boxShadow: active
-                            ? "0 0 12px rgba(255, 196, 92, 0.45)"
-                            : "none",
-                          bgcolor: "#120804",
-                          opacity: active ? 1 : 0.72,
-                          "&:hover": { opacity: 1 },
-                        }}
-                      >
-                        <ShowcaseMedia
-                          src={src}
-                          alt=""
-                          sizes={`${figmaPx(THUMB_W)}px`}
-                          objectFit="contain"
-                          objectPosition="center"
-                          autoPlay={false}
-                        />
-                      </Box>
-                    );
-                  })}
-                </Box>
+                <ThumbRail
+                  details={details}
+                  mainSrc={mainSrc}
+                  slide={slide}
+                  onSelect={goTo}
+                />
               ) : null}
             </Box>
 
