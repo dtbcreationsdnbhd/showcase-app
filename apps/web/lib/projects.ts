@@ -33,6 +33,8 @@ export type ShowcaseProject = {
   footerTextZh: string;
   landingUrl: string;
   buttonUrl: string;
+  /** Navbar item that opens this project. Empty until the back office saves one. */
+  menuKey: string;
   challenge: string;
   solution: string;
   mainImageUrl: string;
@@ -59,6 +61,7 @@ type ProjectRow = {
   footer_text_zh?: string | null;
   landing_url?: string | null;
   button_url?: string | null;
+  menu_key?: string | null;
   challenge: string;
   solution: string;
   main_image_url: string;
@@ -231,10 +234,16 @@ export async function listProjects(): Promise<ShowcaseProject[]> {
   const zhColumns =
     "name_zh, subtitle_zh, why_it_zh, how_we_help_zh, cta_text_zh, footer_text_zh, landing_url";
   const table = projectTable();
-  const withButton = await supabase
+  const withMenu = await supabase
     .from(table)
-    .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url`)
+    .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url, menu_key`)
     .order("created_at", { ascending: true });
+  const withButton = withMenu.error?.message.includes("menu_key")
+    ? await supabase
+        .from(table)
+        .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url`)
+        .order("created_at", { ascending: true })
+    : withMenu;
   const listed =
     withButton.error?.message.includes("button_url")
       ? await supabase
@@ -281,6 +290,7 @@ export async function listProjects(): Promise<ShowcaseProject[]> {
     footerTextZh: row.footer_text_zh ?? "",
     landingUrl: row.landing_url ?? "",
     buttonUrl: row.button_url ?? "",
+    menuKey: row.menu_key ?? "",
     challenge: row.challenge,
     solution: row.solution,
     mainImageUrl: row.main_image_url,

@@ -50,6 +50,7 @@ export type ShowcaseProject = {
   footerTextZh: string;
   landingUrl: string;
   buttonUrl: string;
+  menuKey: string;
   challenge: string;
   solution: string;
   mainImageUrl: string;
@@ -87,6 +88,7 @@ type ProjectRow = {
   footer_text_zh?: string | null;
   landing_url?: string | null;
   button_url?: string | null;
+  menu_key?: string | null;
   challenge: string;
   solution: string;
   main_image_url: string;
@@ -138,10 +140,16 @@ export async function listProjects({
   }
 
   const supabase = await createClient();
-  const withButton = await supabase
+  const withMenu = await supabase
     .from(table)
-    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url`)
+    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key`)
     .order("created_at", { ascending: false });
+  const withButton = withMenu.error?.message.includes("menu_key")
+    ? await supabase
+        .from(table)
+        .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url`)
+        .order("created_at", { ascending: false })
+    : withMenu;
   const listed = withButton.error?.message.includes("button_url")
     ? await supabase
         .from(table)
@@ -227,11 +235,18 @@ export async function getProject(
   }
 
   const supabase = await createClient();
-  const withButton = await supabase
+  const withMenu = await supabase
     .from(table)
-    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url`)
+    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key`)
     .eq("id", id)
     .maybeSingle();
+  const withButton = withMenu.error?.message.includes("menu_key")
+    ? await supabase
+        .from(table)
+        .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url`)
+        .eq("id", id)
+        .maybeSingle()
+    : withMenu;
   const loaded = withButton.error?.message.includes("button_url")
     ? await supabase
         .from(table)
@@ -293,6 +308,7 @@ function toProject(row: ProjectRow): ShowcaseProject {
     footerTextZh: row.footer_text_zh ?? "",
     landingUrl: row.landing_url ?? "",
     buttonUrl: row.button_url ?? "",
+    menuKey: row.menu_key ?? "",
     challenge: row.challenge,
     solution: row.solution,
     mainImageUrl: row.main_image_url,

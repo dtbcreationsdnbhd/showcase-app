@@ -9,6 +9,7 @@ import {
   isFeatureIcon,
   type ProjectFeature,
 } from "@/lib/project-sheet";
+import { isNavMenuKey } from "@/lib/nav-menu";
 import { createClient } from "@/lib/supabase/server";
 
 const BUCKET = "project-images";
@@ -40,6 +41,8 @@ export async function createShowcaseProject(
   }
 
   if (!sheet.ok) return sheet;
+  const menuKeyResult = readMenuKey(formData);
+  if (!menuKeyResult.ok) return menuKeyResult;
 
   if (!mainImage) {
     return {
@@ -118,10 +121,19 @@ export async function createShowcaseProject(
     (path) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl,
   );
 
+  if (await menuKeyTaken(supabase, table, menuKeyResult.menuKey)) {
+    await supabase.storage.from(BUCKET).remove(uploaded);
+    return {
+      ok: false,
+      message: "That navbar item is already linked to another project.",
+    };
+  }
+
   const row = {
     id,
     name,
     category,
+    menu_key: menuKeyResult.menuKey,
     tags: [],
     subtitle: sheet.subtitle,
     features: sheet.features,
@@ -178,6 +190,8 @@ export async function updateShowcaseProject(
   }
 
   if (!sheet.ok) return sheet;
+  const menuKeyResult = readMenuKey(formData);
+  if (!menuKeyResult.ok) return menuKeyResult;
 
   const mediaProblem = [mainImage, ...detailImages]
     .filter((file): file is File => file !== null)
@@ -301,6 +315,16 @@ export async function updateShowcaseProject(
   );
   const detailUrls = [...keptDetailUrls, ...uploadedDetailUrls];
 
+  if (await menuKeyTaken(supabase, table, menuKeyResult.menuKey, id)) {
+    if (uploaded.length > 0) {
+      await supabase.storage.from(BUCKET).remove(uploaded);
+    }
+    return {
+      ok: false,
+      message: "That navbar item is already linked to another project.",
+    };
+  }
+
   const saved = await writeProject(
     supabase,
     table,
@@ -308,6 +332,7 @@ export async function updateShowcaseProject(
     {
       name,
       category,
+      menu_key: menuKeyResult.menuKey,
       subtitle: sheet.subtitle,
       features: sheet.features,
       why_it: sheet.whyIt,
@@ -439,6 +464,9 @@ const LANDING_COLUMNS_MISSING =
 const BUTTON_COLUMN_MISSING =
   "The button link needs the new project column. Run apps/web/supabase/schema.sql in the Supabase SQL Editor, then save again.";
 
+const MENU_KEY_COLUMN_MISSING =
+  "The navbar link needs the new menu_key column. Run apps/web/supabase/schema.sql in the Supabase SQL Editor, then save again.";
+
 function sheetHasZhColumns(sheet: ProjectSheet) {
   return Object.values(zhColumns(sheet)).some((value) => value.length > 0);
 }
@@ -453,6 +481,10 @@ function missingLandingColumn(message: string) {
 
 function missingButtonColumn(message: string) {
   return message.includes("button_url");
+}
+
+function missingMenuKeyColumn(message: string) {
+  return message.includes("menu_key");
 }
 
 function sheetHasLanding(sheet: ProjectSheet) {
@@ -474,6 +506,18 @@ async function writeProject(
     mode === "insert"
       ? await supabase.from(table).insert(withSheet)
       : await supabase.from(table).update(withSheet).eq("id", id ?? "").select("id");
+
+  if (wrote.error && missingMenuKeyColumn(wrote.error.message)) {
+    if (String(row.menu_key ?? "").length > 0) {
+      return { ok: false, message: MENU_KEY_COLUMN_MISSING };
+    }
+    const withoutMenuKey: Record<string, unknown> = { ...withSheet };
+    delete withoutMenuKey.menu_key;
+    wrote =
+      mode === "insert"
+        ? await supabase.from(table).insert(withoutMenuKey)
+        : await supabase.from(table).update(withoutMenuKey).eq("id", id ?? "").select("id");
+  }
 
   if (wrote.error && missingButtonColumn(wrote.error.message)) {
     if (sheet.buttonUrl) {
@@ -526,6 +570,28 @@ async function writeProject(
     ok: false,
     message: "Could not save the project. Run the showcase SQL in the Supabase SQL Editor first.",
   };
+}
+
+function readMenuKey(
+  formData: FormData,
+): { ok: true; menuKey: string } | { ok: false; message: string } {
+  const menuKey = String(formData.get("menuKey") ?? "").trim();
+  if (menuKey && !isNavMenuKey(menuKey)) {
+    return { ok: false, message: "Pick a navbar item." };
+  }
+  return { ok: true, menuKey };
+}
+
+async function menuKeyTaken(
+  supabase: OfficeClient,
+  table: ReturnType<typeof projectTable>,
+  menuKey: string,
+  exceptId?: string,
+) {
+  if (!menuKey) return false;
+  const found = await supabase.from(table).select("id").eq("menu_key", menuKey);
+  if (found.error) return false;
+  return (found.data ?? []).some((row) => row.id !== exceptId);
 }
 
 function readSheet(formData: FormData):
