@@ -55,3 +55,29 @@ export function mediaFileError(file: File): string | null {
 export function totalUploadBytes(files: readonly File[]): number {
   return files.reduce((sum, file) => sum + file.size, 0);
 }
+
+const MEDIA_FILE =
+  /^(main|detail)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|mp4|webm)$/i;
+
+/** Storage path for a file this project just uploaded. Anything else is rejected. */
+export function ownedProjectMediaPath(url: string, projectId: string): string | null {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base) return null;
+  let parsed: URL;
+  let expected: URL;
+  try {
+    parsed = new URL(url);
+    expected = new URL(base);
+  } catch {
+    return null;
+  }
+  if (parsed.origin !== expected.origin) return null;
+  const prefix = "/storage/v1/object/public/project-images/";
+  if (!parsed.pathname.startsWith(prefix)) return null;
+  const path = decodeURIComponent(parsed.pathname.slice(prefix.length));
+  const slash = path.indexOf("/");
+  if (slash !== projectId.length || !path.startsWith(`${projectId}/`)) return null;
+  const file = path.slice(slash + 1);
+  if (!MEDIA_FILE.test(file)) return null;
+  return path;
+}
