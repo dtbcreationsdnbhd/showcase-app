@@ -24,13 +24,12 @@ import {
 } from "@/lib/project-sheet";
 import {
   MAX_DETAIL_MEDIA,
-  MAX_UPLOAD_TOTAL_BYTES,
   PROJECT_MEDIA_ACCEPT,
   isProjectVideoType,
   isVideoUrl,
   mediaFileError,
-  totalUploadBytes,
 } from "@/lib/project-media";
+import { uploadProjectFiles } from "@/lib/upload-project-media";
 import type { ShowcaseProject } from "@/lib/projects";
 import { cornerRadius } from "@/lib/ui";
 
@@ -76,6 +75,15 @@ export default function ProjectFormDialog(props: ProjectFormDialogProps) {
   function onSave(data: FormData) {
     startTransition(async () => {
       try {
+        const prepared = await uploadProjectFiles(data);
+        if (!prepared.ok) {
+          setNotice({
+            id: crypto.randomUUID(),
+            message: prepared.message,
+            tone: "error",
+          });
+          return;
+        }
         const result =
           mode === "edit"
             ? await updateShowcaseProject(data)
@@ -175,6 +183,7 @@ function ProjectFormFields({
       ? project.features
       : [{ label: "", icon: "search" }],
   );
+  const draftId = useRef(crypto.randomUUID());
   const submitLabel = mode === "edit" ? "Save" : "Create";
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -190,7 +199,7 @@ function ProjectFormFields({
         })),
       ),
     );
-    if (project) data.set("id", project.id);
+    data.set("id", project?.id ?? draftId.current);
 
     const files = [...data.getAll("mainImage"), ...data.getAll("detailImages")].filter(
       (value): value is File => value instanceof File && value.size > 0,
@@ -201,15 +210,6 @@ function ProjectFormFields({
         onNotice({ id: crypto.randomUUID(), message: problem, tone: "error" });
         return;
       }
-    }
-    if (totalUploadBytes(files) > MAX_UPLOAD_TOTAL_BYTES) {
-      onNotice({
-        id: crypto.randomUUID(),
-        message:
-          "All new media together must be 100 MB or smaller (each video ≤50 MB).",
-        tone: "error",
-      });
-      return;
     }
 
     const detailCount =

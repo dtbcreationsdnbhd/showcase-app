@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { MAX_DETAIL_MEDIA, mediaFileError } from "@/lib/project-media";
+import { MAX_DETAIL_MEDIA, ownedProjectMediaPath } from "@/lib/project-media";
 import { isProjectCategory, projectTable } from "@/lib/projects";
 import {
   MAX_PROJECT_FEATURES,
@@ -22,14 +22,16 @@ const PROJECT_ID =
 export async function createShowcaseProject(
   formData: FormData,
 ): Promise<ActionResult> {
+  const id = String(formData.get("id") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   const categoryRaw = String(formData.get("category") ?? "").trim();
   const sheet = readSheet(formData);
-  const mainImage = imageFile(formData.get("mainImage"));
-  const detailImages = formData
-    .getAll("detailImages")
-    .map(imageFile)
-    .filter((file): file is File => file !== null);
+  const mainMedia = readUploadedMedia(formData.get("uploadedMainUrl"), id);
+  const detailMedia = formData.getAll("uploadedDetailUrls").map((value) => readUploadedMedia(value, id));
+
+  if (!PROJECT_ID.test(id)) {
+    return { ok: false, message: "Could not save the project." };
+  }
 
   if (!isProjectCategory(categoryRaw)) {
     return { ok: false, message: "Pick a category." };
@@ -44,25 +46,23 @@ export async function createShowcaseProject(
   const menuKeyResult = readMenuKey(formData);
   if (!menuKeyResult.ok) return menuKeyResult;
 
-  if (!mainImage) {
+  if (!mainMedia.ok || !mainMedia.media) {
     return {
       ok: false,
-      message: "Upload a main media file.",
+      message: mainMedia.ok ? "Upload a main media file." : "Could not save the project.",
     };
   }
 
-  if (detailImages.length > MAX_DETAIL_MEDIA) {
+  if (detailMedia.some((item) => !item.ok)) {
+    return { ok: false, message: "Could not save the project." };
+  }
+  const details = detailMedia.flatMap((item) => (item.ok && item.media ? [item.media] : []));
+
+  if (details.length > MAX_DETAIL_MEDIA) {
     return {
       ok: false,
       message: `Detail media is limited to ${MAX_DETAIL_MEDIA} files.`,
     };
-  }
-
-  const mediaProblem = [mainImage, ...detailImages]
-    .map(mediaError)
-    .find((message) => message !== null);
-  if (mediaProblem) {
-    return { ok: false, message: mediaProblem };
   }
 
   let table: ReturnType<typeof projectTable>;
@@ -84,42 +84,9 @@ export async function createShowcaseProject(
     return { ok: false, message: "Sign in to create a project." };
   }
 
-  const id = crypto.randomUUID();
-  const mainPath = `${id}/main.${extension(mainImage)}`;
-  const detailPaths = detailImages.map(
-    (file, index) => `${id}/detail-${index}.${extension(file)}`,
-  );
-  const uploaded = [mainPath];
-
-  const mainUpload = await supabase.storage.from(BUCKET).upload(mainPath, mainImage, {
-    contentType: mainImage.type,
-    upsert: false,
-  });
-
-  if (mainUpload.error) {
-    return { ok: false, message: saveError(mainUpload.error.message) };
-  }
-
-  for (let index = 0; index < detailImages.length; index += 1) {
-    const file = detailImages[index];
-    const path = detailPaths[index];
-    const upload = await supabase.storage.from(BUCKET).upload(path, file, {
-      contentType: file.type,
-      upsert: false,
-    });
-
-    if (upload.error) {
-      await supabase.storage.from(BUCKET).remove(uploaded);
-      return { ok: false, message: saveError(upload.error.message) };
-    }
-
-    uploaded.push(path);
-  }
-
-  const mainUrl = supabase.storage.from(BUCKET).getPublicUrl(mainPath).data.publicUrl;
-  const detailUrls = detailPaths.map(
-    (path) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl,
-  );
+  const uploaded = [mainMedia.media.path, ...details.map((item) => item.path)];
+  const mainUrl = mainMedia.media.url;
+  const detailUrls = details.map((item) => item.url);
 
   if (await menuKeyTaken(supabase, table, menuKeyResult.menuKey)) {
     await supabase.storage.from(BUCKET).remove(uploaded);
@@ -165,11 +132,8 @@ export async function updateShowcaseProject(
   const name = String(formData.get("name") ?? "").trim();
   const categoryRaw = String(formData.get("category") ?? "").trim();
   const sheet = readSheet(formData);
-  const mainImage = imageFile(formData.get("mainImage"));
-  const detailImages = formData
-    .getAll("detailImages")
-    .map(imageFile)
-    .filter((file): file is File => file !== null);
+  const mainMedia = readUploadedMedia(formData.get("uploadedMainUrl"), id);
+  const detailMedia = formData.getAll("uploadedDetailUrls").map((value) => readUploadedMedia(value, id));
   const keptMain = String(formData.get("keptMainImage") ?? "").trim();
   const keptDetailInputs = formData
     .getAll("keptDetailImages")
@@ -193,15 +157,13 @@ export async function updateShowcaseProject(
   const menuKeyResult = readMenuKey(formData);
   if (!menuKeyResult.ok) return menuKeyResult;
 
-  const mediaProblem = [mainImage, ...detailImages]
-    .filter((file): file is File => file !== null)
-    .map(mediaError)
-    .find((message) => message !== null);
-  if (mediaProblem) {
-    return { ok: false, message: mediaProblem };
+  if (!mainMedia.ok || detailMedia.some((item) => !item.ok)) {
+    return { ok: false, message: "Could not save the project." };
   }
+  const uploadedMain = mainMedia.media;
+  const uploadedDetails = detailMedia.flatMap((item) => (item.ok && item.media ? [item.media] : []));
 
-  if (!mainImage && !keptMain) {
+  if (!uploadedMain && !keptMain) {
     return {
       ok: false,
       message: "Upload a main media file.",
@@ -227,6 +189,14 @@ export async function updateShowcaseProject(
     return { ok: false, message: "Sign in to update a project." };
   }
 
+  const uploaded = [
+    ...(uploadedMain ? [uploadedMain.path] : []),
+    ...uploadedDetails.map((item) => item.path),
+  ];
+  const discardUploads = async () => {
+    if (uploaded.length > 0) await supabase.storage.from(BUCKET).remove(uploaded);
+  };
+
   const { data: existing, error: readError } = await supabase
     .from(table)
     .select("id, main_image_url, detail_image_urls")
@@ -234,10 +204,12 @@ export async function updateShowcaseProject(
     .maybeSingle();
 
   if (readError) {
+    await discardUploads();
     return { ok: false, message: saveError(readError.message) };
   }
 
   if (!existing) {
+    await discardUploads();
     return { ok: false, message: "Could not save the project." };
   }
 
@@ -249,71 +221,28 @@ export async function updateShowcaseProject(
       )
     : [];
   if (keptMain && keptMain !== currentMain) {
+    await discardUploads();
     return { ok: false, message: "Could not save the project." };
   }
 
   if (keptDetailInputs.some((url) => !currentDetails.includes(url))) {
+    await discardUploads();
     return { ok: false, message: "Could not save the project." };
   }
 
   const keptDetailUrls = currentDetails.filter((url) =>
     keptDetailInputs.includes(url),
   );
-  if (keptDetailUrls.length + detailImages.length > MAX_DETAIL_MEDIA) {
+  if (keptDetailUrls.length + uploadedDetails.length > MAX_DETAIL_MEDIA) {
+    await discardUploads();
     return {
       ok: false,
       message: `Detail media is limited to ${MAX_DETAIL_MEDIA} files.`,
     };
   }
-  if (!mainImage && !keptMain) {
-    return {
-      ok: false,
-      message: "Upload a main media file.",
-    };
-  }
 
-  const uploaded: string[] = [];
-  let mainUrl = keptMain;
-
-  if (mainImage) {
-    const mainPath = `${id}/main-${crypto.randomUUID()}.${extension(mainImage)}`;
-    const mainUpload = await supabase.storage.from(BUCKET).upload(mainPath, mainImage, {
-      contentType: mainImage.type,
-      upsert: false,
-    });
-
-    if (mainUpload.error) {
-      return { ok: false, message: saveError(mainUpload.error.message) };
-    }
-
-    uploaded.push(mainPath);
-    mainUrl = supabase.storage.from(BUCKET).getPublicUrl(mainPath).data.publicUrl;
-  }
-
-  const detailPaths = detailImages.map(
-    (file) => `${id}/detail-${crypto.randomUUID()}.${extension(file)}`,
-  );
-
-  for (let index = 0; index < detailImages.length; index += 1) {
-    const file = detailImages[index];
-    const path = detailPaths[index];
-    const upload = await supabase.storage.from(BUCKET).upload(path, file, {
-      contentType: file.type,
-      upsert: false,
-    });
-
-    if (upload.error) {
-      await supabase.storage.from(BUCKET).remove(uploaded);
-      return { ok: false, message: saveError(upload.error.message) };
-    }
-
-    uploaded.push(path);
-  }
-
-  const uploadedDetailUrls = detailPaths.map(
-    (path) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl,
-  );
-  const detailUrls = [...keptDetailUrls, ...uploadedDetailUrls];
+  const mainUrl = uploadedMain?.url ?? keptMain;
+  const detailUrls = [...keptDetailUrls, ...uploadedDetails.map((item) => item.url)];
 
   if (await menuKeyTaken(supabase, table, menuKeyResult.menuKey, id)) {
     if (uploaded.length > 0) {
@@ -686,21 +615,12 @@ function landingPageUrl(value: string) {
   }
 }
 
-function imageFile(value: FormDataEntryValue | null) {
-  if (!(value instanceof File) || value.size === 0) return null;
-  return value;
-}
-
-function mediaError(file: File) {
-  return mediaFileError(file);
-}
-
-function extension(file: File) {
-  if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
-  if (file.type === "video/mp4") return "mp4";
-  if (file.type === "video/webm") return "webm";
-  return "jpg";
+function readUploadedMedia(value: FormDataEntryValue | null, projectId: string) {
+  const url = String(value ?? "").trim();
+  if (!url) return { ok: true as const, media: null };
+  const path = ownedProjectMediaPath(url, projectId);
+  if (!path) return { ok: false as const, media: null };
+  return { ok: true as const, media: { url, path } };
 }
 
 function storagePath(url: string) {
