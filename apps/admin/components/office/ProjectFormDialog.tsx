@@ -23,7 +23,6 @@ import {
   type ProjectFeature,
 } from "@/lib/project-sheet";
 import {
-  MAX_DETAIL_MEDIA,
   PROJECT_MEDIA_ACCEPT,
   isProjectVideoType,
   isVideoUrl,
@@ -36,7 +35,7 @@ import { cornerRadius } from "@/lib/ui";
 const MAIN_MEDIA_HINT =
   "Recommended 1200 × 1800 px, portrait 2:3. The card crops the photo to fill the frame, so keep the subject toward the top.";
 const DETAIL_MEDIA_HINT =
-  "Up to 4. Recommended 1800 × 1200 px, landscape 3:2. The popup shows these under the main image.";
+  "Recommended 1800 × 1200 px, landscape 3:2. The popup shows these under the main image.";
 
 const fieldSx = {
   "& .MuiOutlinedInput-root": {
@@ -210,20 +209,6 @@ function ProjectFormFields({
         onNotice({ id: crypto.randomUUID(), message: problem, tone: "error" });
         return;
       }
-    }
-
-    const detailCount =
-      data.getAll("keptDetailImages").filter((value) => String(value).trim()).length +
-      data
-        .getAll("detailImages")
-        .filter((value) => value instanceof File && value.size > 0).length;
-    if (detailCount > MAX_DETAIL_MEDIA) {
-      onNotice({
-        id: crypto.randomUUID(),
-        message: `Detail media is limited to ${MAX_DETAIL_MEDIA} files.`,
-        tone: "error",
-      });
-      return;
     }
 
     onSave(data);
@@ -492,10 +477,6 @@ function ProjectFormFields({
           hint={DETAIL_MEDIA_HINT}
           disabled={pending}
           multiple
-          maxCount={MAX_DETAIL_MEDIA}
-          onLimit={(message) =>
-            onNotice({ id: crypto.randomUUID(), message, tone: "error" })
-          }
           existingUrls={project?.detailImageUrls ?? []}
         />
       </DialogContent>
