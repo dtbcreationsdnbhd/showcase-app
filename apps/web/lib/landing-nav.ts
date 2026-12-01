@@ -167,12 +167,19 @@ function compactName(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-/** Project whose English name matches this menu item, inside the item's category. */
+/**
+ * Project this menu item opens.
+ * A saved menu key wins, so renaming the project does not break the popup.
+ * Rows without a key still match by name inside the item's category.
+ */
 export function findServiceProject(
   groupId: string,
-  item: { label: { en: string }; match?: readonly string[] },
+  item: { id: string; label: { en: string }; match?: readonly string[] },
   projects: readonly ShowcaseProject[],
 ): ShowcaseProject | null {
+  const linked = projects.find((project) => project.menuKey === item.id);
+  if (linked) return linked;
+
   const category = SERVICE_GROUP_CATEGORY[groupId];
   const pool = category
     ? projects.filter((project) => project.category === category)
@@ -188,7 +195,7 @@ export function findServiceProject(
     for (const needle of needles) {
       for (const name of names) {
         if (name === needle) score = Math.max(score, 100);
-        else if (needle.length >= 4 && name.startsWith(needle)) score = Math.max(score, 80);
+        else if (name.startsWith(needle)) score = Math.max(score, 80);
         else if (needle.length >= 4 && name.includes(needle)) score = Math.max(score, 50);
       }
     }

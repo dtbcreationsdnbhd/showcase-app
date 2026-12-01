@@ -124,6 +124,10 @@
   alter table public.staging_projects add column if not exists button_url text not null default '';
   alter table public.production_projects add column if not exists button_url text not null default '';
 
+  -- Which navbar item opens this project. Independent of the display name.
+  alter table public.staging_projects add column if not exists menu_key text not null default '';
+  alter table public.production_projects add column if not exists menu_key text not null default '';
+
   create or replace function public.touch_project_updated_at()
   returns trigger
   language plpgsql

@@ -14,6 +14,7 @@ import { useEffect, useId, useRef, useState, useTransition, type DragEvent, type
 import { createShowcaseProject, updateShowcaseProject } from "@/app/(office)/projects/actions";
 import NoticeSnackbar, { type AuthNotice } from "@/components/NoticeSnackbar";
 import FeatureMark from "@/components/office/FeatureMark";
+import { NAV_MENU_ITEMS, suggestMenuKey } from "@/lib/nav-menu";
 import { PROJECT_CATEGORIES } from "@/lib/project-categories";
 import {
   FEATURE_ICON_LABELS,
@@ -319,6 +320,24 @@ function ProjectFormFields({
           </MenuItem>
           {PROJECT_CATEGORIES.map((item) => (
             <MenuItem key={item.value} value={item.value}>
+              {item.label}
+            </MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          name="menuKey"
+          label="Navbar item"
+          select
+          fullWidth
+          size="small"
+          disabled={pending}
+          defaultValue={suggestMenuKey(project)}
+          helperText="The menu opens this project from this item. Renaming the project does not change it."
+          sx={fieldSx}
+        >
+          <MenuItem value="">Not in the menu</MenuItem>
+          {NAV_MENU_ITEMS.map((item) => (
+            <MenuItem key={item.id} value={item.id}>
               {item.label}
             </MenuItem>
           ))}
