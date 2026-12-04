@@ -103,15 +103,17 @@ export default function MobileProjectDetailPopup({
     if (media.length < 1) return;
     const next = ((index % media.length) + media.length) % media.length;
     setSlide(next);
+    const detailIndex = mainSrc ? next - 1 : next;
+    if (detailIndex < 0) return;
     setThumbWindow((current) => {
-      if (next < current) return next;
-      if (next >= current + VISIBLE_THUMBS) return next - VISIBLE_THUMBS + 1;
+      if (detailIndex < current) return detailIndex;
+      if (detailIndex >= current + VISIBLE_THUMBS) return detailIndex - VISIBLE_THUMBS + 1;
       return current;
     });
   }
 
-  const maxThumbWindow = Math.max(0, media.length - VISIBLE_THUMBS);
-  const thumbSlice = media.slice(thumbWindow, thumbWindow + VISIBLE_THUMBS);
+  const maxThumbWindow = Math.max(0, details.length - VISIBLE_THUMBS);
+  const thumbSlice = details.slice(thumbWindow, thumbWindow + VISIBLE_THUMBS);
 
   return createPortal(
     <div
@@ -263,49 +265,55 @@ export default function MobileProjectDetailPopup({
               ) : null}
             </Box>
 
-            {media.length > 1 ? (
+            {details.length > 0 ? (
               <Box sx={{ display: "flex", alignItems: "center", gap: "6px", mt: "16px" }}>
-                <Arrow
-                  direction="prev"
-                  inline
-                  disabled={thumbWindow === 0}
-                  label="Scroll thumbnails back"
-                  onClick={() => setThumbWindow((current) => Math.max(0, current - 1))}
-                />
+                {details.length > VISIBLE_THUMBS ? (
+                  <Arrow
+                    direction="prev"
+                    inline
+                    disabled={thumbWindow === 0}
+                    label="Scroll thumbnails back"
+                    onClick={() => setThumbWindow((current) => Math.max(0, current - 1))}
+                  />
+                ) : null}
                 <Box sx={{ flex: 1, display: "flex", gap: "8px", minWidth: 0 }}>
                   {thumbSlice.map((src, offset) => {
-                    const index = thumbWindow + offset;
+                    const detailIndex = thumbWindow + offset;
+                    const mediaIndex = mainSrc ? detailIndex + 1 : detailIndex;
                     return (
                       <Box
-                        key={`${src}-${index}`}
+                        key={`${src}-${detailIndex}`}
                         component="button"
                         type="button"
-                        aria-label={`Media ${index + 1}`}
-                        onClick={() => goTo(index)}
+                        aria-label={`Media ${detailIndex + 1}`}
+                        onClick={() => goTo(mediaIndex)}
                         sx={{
                           position: "relative",
-                          flex: "1 1 0",
-                          height: 44,
+                          flex: "0 0 auto",
+                          width: "calc((100% - 24px) / 4)",
+                          aspectRatio: "3 / 2",
                           p: 0,
                           overflow: "hidden",
                           borderRadius: "8px",
                           cursor: "pointer",
                           bgcolor: "#120804",
-                          border: index === slide ? `1.5px solid ${GOLD}` : "1.5px solid rgba(255, 196, 92, 0.35)",
+                          border: mediaIndex === slide ? `1.5px solid ${GOLD}` : "1.5px solid rgba(255, 196, 92, 0.35)",
                         }}
                       >
-                        <ShowcaseMedia src={src} alt="" sizes="80px" objectFit="cover" />
+                        <ShowcaseMedia src={src} alt="" sizes="80px" objectFit="contain" autoPlay={false} />
                       </Box>
                     );
                   })}
                 </Box>
-                <Arrow
-                  direction="next"
-                  inline
-                  disabled={thumbWindow >= maxThumbWindow}
-                  label="Scroll thumbnails forward"
-                  onClick={() => setThumbWindow((current) => Math.min(maxThumbWindow, current + 1))}
-                />
+                {details.length > VISIBLE_THUMBS ? (
+                  <Arrow
+                    direction="next"
+                    inline
+                    disabled={thumbWindow >= maxThumbWindow}
+                    label="Scroll thumbnails forward"
+                    onClick={() => setThumbWindow((current) => Math.min(maxThumbWindow, current + 1))}
+                  />
+                ) : null}
               </Box>
             ) : null}
 

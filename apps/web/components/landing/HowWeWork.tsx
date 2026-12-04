@@ -10,6 +10,7 @@ export default function HowWeWork() {
     <Box
       component="section"
       id="why-us"
+      data-pin-top=""
       sx={{
         position: "relative",
         isolation: "isolate",
