@@ -12,7 +12,7 @@ const barlow = {
   fontFamily: 'var(--font-barlow-semi-condensed), "Barlow Semi Condensed", sans-serif',
 } as const;
 
-const LETTERS = ["V", "I", "S", "I", "O", "N", " ", "C", "R", "A", "F", "T"] as const;
+const LETTERS = ["V", "I", "S", "E", "C", "O", "N", "N", "E", "C", "T"] as const;
 
 /**
  * Same arrangement as the web footer, scaled to the 440 stage: the gold word
@@ -211,7 +211,7 @@ export default function MobileFooter() {
                 color: "transparent",
               }}
             >
-              {letter === " " ? "\u00A0" : letter}
+              {letter}
             </Box>
           </Box>
         ))}

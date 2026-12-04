@@ -4,13 +4,13 @@
  */
 export const COPYRIGHT_LINES = [
   "© Copyright 2026,",
-  "All Rights Reserved by VisionCraft",
+  "All Rights Reserved by VISECONNECT",
 ] as const;
 
 export const COPYRIGHT_TEXT = COPYRIGHT_LINES.join(" ");
 
 export function copyrightText(locale: "en" | "zh") {
-  if (locale === "zh") return "© 2026 VisionCraft 版权所有";
+  if (locale === "zh") return "© 2026 VISECONNECT 版权所有";
   return COPYRIGHT_TEXT;
 }
 
@@ -205,27 +205,27 @@ const FAQ_GROUPS_ZH: readonly FaqGroup[] = [
     title: "综合",
     items: [
       {
-        question: "VisionCraft 提供哪些服务？",
+        question: "VISECONNECT 提供哪些服务？",
         answer:
-          "VisionCraft 提供数字广告投放、AI 创意内容制作、营销自动化、SEO 搜索引擎优化及广告平台搭建等服务。我们致力于帮助企业提升品牌曝光、简化营销流程，并发掘更多业务增长机会。",
+          "VISECONNECT 提供数字广告投放、AI 创意内容制作、营销自动化、SEO 搜索引擎优化及广告平台搭建等服务。我们致力于帮助企业提升品牌曝光、简化营销流程，并发掘更多业务增长机会。",
       },
       {
-        question: "哪些企业适合使用 VisionCraft 的解决方案？",
+        question: "哪些企业适合使用 VISECONNECT 的解决方案？",
         answer:
           "我们的服务适用于希望提升数字营销表现的企业、品牌商、广告主及平台运营商。我们尤其专注于娱乐及 iGaming 行业，同时也为其他行业提供数字营销与创意解决方案。",
       },
       {
-        question: "VisionCraft 可以根据我的业务需求提供定制化方案吗？",
+        question: "VISECONNECT 可以根据我的业务需求提供定制化方案吗？",
         answer:
           "可以。我们了解不同企业拥有不同的营销目标与业务需求，因此会根据您的项目要求，推荐合适的广告渠道、创意制作服务及数字化工具。",
       },
       {
-        question: "VisionCraft 的服务收费是多少？",
+        question: "VISECONNECT 的服务收费是多少？",
         answer:
           "服务价格会根据所选择的项目、服务范围、广告投放位置及具体需求而有所不同。欢迎联系我们的团队，说明您的需求并获取专属报价。",
       },
       {
-        question: "如何开始与 VisionCraft 合作？",
+        question: "如何开始与 VISECONNECT 合作？",
         answer:
           "您可以通过网站联系表单、Telegram 与我们联系。只需简单介绍您的业务目标及感兴趣的服务，我们的团队便会协助您了解合适的解决方案与后续合作流程。",
       },
@@ -235,7 +235,7 @@ const FAQ_GROUPS_ZH: readonly FaqGroup[] = [
     title: "广告投放",
     items: [
       {
-        question: "VisionCraft 如何帮助我的品牌提升曝光度？",
+        question: "VISECONNECT 如何帮助我的品牌提升曝光度？",
         answer:
           "我们提供影视、流媒体及成人娱乐网站等不同渠道的广告投放机会，帮助品牌触达相关受众、扩大广告覆盖范围，并探索更多营销推广渠道。",
       },
@@ -250,7 +250,7 @@ const FAQ_GROUPS_ZH: readonly FaqGroup[] = [
     title: "AI 创意",
     items: [
       {
-        question: "VisionCraft 提供哪些 AI 创意制作服务？",
+        question: "VISECONNECT 提供哪些 AI 创意制作服务？",
         answer:
           "我们提供 AI 宣传视频、品牌角色视频、AI 短剧、音乐视频及音频制作等服务，帮助企业打造更具吸引力的营销内容、传达品牌信息，并增强品牌辨识度。",
       },
@@ -265,7 +265,7 @@ const FAQ_GROUPS_ZH: readonly FaqGroup[] = [
           "TeleFlies 通过专属机器人、自动回复、定时群发及联系人管理，帮助企业简化 Telegram 日常运营。同时，平台提供可获取的互动数据，协助企业更有效地管理营销活动与受众互动。",
       },
       {
-        question: "VisionCraft 的 SEO 服务如何帮助提升网站流量？",
+        question: "VISECONNECT 的 SEO 服务如何帮助提升网站流量？",
         answer:
           "我们通过关键词研究、网站页面优化、内容创作及外链建设，帮助企业提升 Google 搜索曝光度，吸引更多相关自然流量。结合定制化策略、专业顾问咨询及每周数据报告，协助企业实现长期搜索增长，并逐步降低对付费广告的依赖。",
       },
@@ -277,7 +277,7 @@ export function faqCopy(locale: "en" | "zh") {
   if (locale === "zh") {
     return {
       title: "FAQ",
-      subtitle: "VISIONCRAFT · 常见问题",
+      subtitle: "VISECONNECT · 常见问题",
       topicsLabel: "常见问题分类",
       groups: FAQ_GROUPS_ZH,
     };
@@ -295,27 +295,27 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
     title: "General",
     items: [
       {
-        question: "What services does VisionCraft offer?",
+        question: "What services does VISECONNECT offer?",
         answer:
-          "VisionCraft provides digital advertising, AI-powered content creation, marketing automation, SEO solutions, and advertising platform development. Our services help businesses increase brand visibility, streamline marketing operations, and explore new growth opportunities.",
+          "VISECONNECT provides digital advertising, AI-powered content creation, marketing automation, SEO solutions, and advertising platform development. Our services help businesses increase brand visibility, streamline marketing operations, and explore new growth opportunities.",
       },
       {
-        question: "Who can benefit from VisionCraft's solutions?",
+        question: "Who can benefit from VISECONNECT's solutions?",
         answer:
           "Our solutions are designed for businesses, brands, advertisers, and operators looking to improve their digital marketing performance. We have a particular focus on the entertainment and iGaming industries, while also supporting businesses across other sectors.",
       },
       {
-        question: "Can VisionCraft customize solutions for my business?",
+        question: "Can VISECONNECT customize solutions for my business?",
         answer:
           "Yes. We understand that every business has different objectives and marketing needs. Our team can recommend suitable advertising channels, creative services, and digital tools based on your goals and project requirements.",
       },
       {
-        question: "How much do VisionCraft's services cost?",
+        question: "How much do VISECONNECT's services cost?",
         answer:
           "Pricing depends on the selected services, project scope, advertising placements, and specific requirements. Contact our team to discuss your needs and receive a tailored quotation.",
       },
       {
-        question: "How do I get started with VisionCraft?",
+        question: "How do I get started with VISECONNECT?",
         answer:
           "Simply submit an inquiry through our contact form or reach out via Telegram. Share your business goals and the services you're interested in, and our team will help you explore suitable solutions and the next steps.",
       },
@@ -325,7 +325,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
     title: "Advertising",
     items: [
       {
-        question: "How can VisionCraft help increase my brand's visibility?",
+        question: "How can VISECONNECT help increase my brand's visibility?",
         answer:
           "We offer advertising placements across entertainment and niche-content websites, including movie, streaming, and adult entertainment platforms. These channels help brands reach relevant audiences, expand their advertising exposure, and discover new marketing opportunities.",
       },
@@ -340,7 +340,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
     title: "AI Creative",
     items: [
       {
-        question: "What AI creative services does VisionCraft provide?",
+        question: "What AI creative services does VISECONNECT provide?",
         answer:
           "We offer AI-assisted promotional videos, branded character videos, short dramas, music videos, and audio production. These services help businesses create engaging marketing content, communicate brand messages, and strengthen brand recognition.",
       },
@@ -355,7 +355,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
           "TeleFlies helps businesses manage Telegram marketing through customized bots, automated replies, scheduled broadcasts, and contact management. It simplifies daily operations and provides available interaction insights to support better audience engagement.",
       },
       {
-        question: "How can VisionCraft's SEO services help grow my website traffic?",
+        question: "How can VISECONNECT's SEO services help grow my website traffic?",
         answer:
           "Our SEO services help improve your Google visibility and attract relevant organic traffic through keyword research, on-page optimization, content creation, and backlink building. With tailored strategies, expert consultation, and weekly reports, we support long-term search growth and help reduce reliance on paid advertising.",
       },

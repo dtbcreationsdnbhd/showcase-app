@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Image from "next/image";
+import BrandLogo from "@/components/landing/BrandLogo";
 import CenterHashLink from "@/components/landing/CenterHashLink";
 import LanguageSwitch from "@/components/landing/LanguageSwitch";
 import ServicesMenu, { ServicesCaret } from "@/components/landing/ServicesMenu";
@@ -129,15 +129,7 @@ export default async function Navbar({
           }}
         >
           {logoSrc ? (
-            <Image
-              src={logoSrc}
-              alt="VisionCraft"
-              width={415}
-              height={225}
-              priority
-              draggable={false}
-              style={{ height: 58, width: "auto" }}
-            />
+            <BrandLogo src={logoSrc} markHeight={58} priority />
           ) : (
             <>
               <Box

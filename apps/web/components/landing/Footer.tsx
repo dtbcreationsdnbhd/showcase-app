@@ -14,20 +14,7 @@ const barlow = {
     'var(--font-barlow-semi-condensed), "Barlow Semi Condensed", sans-serif',
 } as const;
 
-const LETTERS = [
-  "V",
-  "I",
-  "S",
-  "I",
-  "O",
-  "N",
-  " ",
-  "C",
-  "R",
-  "A",
-  "F",
-  "T",
-] as const;
+const LETTERS = ["V", "I", "S", "E", "C", "O", "N", "N", "E", "C", "T"] as const;
 /** Hidden position, below the footer edge. */
 const TRAVEL_EM = 0.95;
 /** Same delay both ways. Retract uses the reverse order. */

@@ -5,6 +5,7 @@ import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
+import BrandLogo from "@/components/landing/BrandLogo";
 import { FeatureIcon } from "@/components/landing/ProjectDetailPopup";
 import ShowcaseMedia from "@/components/landing/ShowcaseMedia";
 import { useTelegramHref } from "@/components/landing/TelegramHref";
@@ -191,12 +192,9 @@ export default function MobileProjectDetailPopup({
                 WebkitMaskImage: "linear-gradient(180deg, #000 0%, #000 55%, transparent 100%)",
               }}
             />
-            <Box
-              component="img"
-              src="/landing/logo.png"
-              alt="VisionCraft"
-              sx={{ height: 28, width: "auto", display: "block", pointerEvents: "auto" }}
-            />
+            <Box sx={{ pointerEvents: "auto" }}>
+              <BrandLogo src="/landing/logo_v1.png" markHeight={28} />
+            </Box>
             <Box
               component="button"
               type="button"

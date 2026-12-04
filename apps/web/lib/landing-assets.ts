@@ -9,9 +9,9 @@ function publicUrl(relativeFromPublic: string): string | null {
   return `/${relativeFromPublic.replaceAll("\\", "/")}`;
 }
 
-/** Drop `logo.svg` or `logo.png` into `apps/web/public/landing/`. */
+/** Drop `logo.svg` or `logo_v1.png` into `apps/web/public/landing/`. */
 export function getLandingLogoSrc(): string | null {
-  return publicUrl("landing/logo.svg") ?? publicUrl("landing/logo.png");
+  return publicUrl("landing/logo.svg") ?? publicUrl("landing/logo_v1.png");
 }
 
 /** Drop `hero-bg.png` or `hero.png` (or `.jpg` / `.webp`) into `apps/web/public/landing/`. */

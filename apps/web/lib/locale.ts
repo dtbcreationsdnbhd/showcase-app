@@ -99,7 +99,7 @@ export function sheetCopy(locale: Locale) {
 const WHY = {
   en: {
     eyebrow: "WHY CHOOSE",
-    title: "VISIONCRAFT?",
+    title: "VISECONNECT?",
     partner: "Your Partner in Digital Advertising, AI & Business Growth.",
     promise: "Smart Solutions. Creative Thinking. Real Opportunities.",
     stats: [
@@ -130,7 +130,7 @@ const WHY = {
   },
   zh: {
     eyebrow: "为什么选择",
-    title: "VISIONCRAFT？",
+    title: "VISECONNECT？",
     partner: "您在数字广告、AI 创新与业务增长领域的可靠合作伙伴。",
     promise: "智能解决方案 · 创新思维 · 商业新机遇",
     stats: [
