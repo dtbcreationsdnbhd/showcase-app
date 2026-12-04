@@ -2,8 +2,8 @@
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Image from "next/image";
 import { useCallback, useState } from "react";
+import BrandLogo from "@/components/landing/BrandLogo";
 import { usePathname } from "next/navigation";
 import LanguageSwitch from "@/components/landing/LanguageSwitch";
 import MobileMenu from "@/components/mobile/MobileMenu";
@@ -130,14 +130,7 @@ export default function MobileNavbar({
           }}
         >
           {logoSrc ? (
-            <Image
-              src={logoSrc}
-              alt="VisionCraft"
-              width={415}
-              height={225}
-              priority
-              style={{ height: 40, width: "auto" }}
-            />
+            <BrandLogo src={logoSrc} markHeight={40} priority />
           ) : (
             <Typography
               component="span"

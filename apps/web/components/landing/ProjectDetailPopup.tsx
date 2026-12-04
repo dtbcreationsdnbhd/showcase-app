@@ -5,6 +5,7 @@ import Typography from "@mui/material/Typography";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
+import BrandLogo from "@/components/landing/BrandLogo";
 import ShowcaseMedia from "@/components/landing/ShowcaseMedia";
 import { useTelegramHref } from "@/components/landing/TelegramHref";
 import { GOLD_INK, GOLD_SOLID, GOLD_TEXT, GOLD_TEXT_GLOW, goldButtonSx } from "@/lib/gold-theme";
@@ -859,12 +860,7 @@ export default function ProjectDetailPopup({
               boxSizing: "border-box",
             }}
           >
-            <Box
-              component="img"
-              src="/landing/logo.png"
-              alt="VisionCraft"
-              sx={{ height: figmaPx(42), width: "auto", display: "block" }}
-            />
+            <BrandLogo src="/landing/logo_v1.png" markHeight={figmaPx(42)} />
           </Box>
           <Box
             sx={{

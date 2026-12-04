@@ -23,7 +23,7 @@ const barlowSemiCondensed = Barlow_Semi_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "Crafting Vision, Empowering Creation",
+  title: "VISECONNECT",
   description:
     "Empower your business with next-gen AI-powered tools, video creation, and design assets. From creative content to automated workflows, we craft your vision for commercial success.",
 };

@@ -2,8 +2,8 @@
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import BrandLogo from "@/components/landing/BrandLogo";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import MenuGlyph from "@/components/landing/MenuGlyph";
@@ -277,13 +277,7 @@ export default function MobileMenu({
             }}
           >
             {logoSrc ? (
-              <Image
-                src={logoSrc}
-                alt="VisionCraft"
-                width={415}
-                height={225}
-                style={{ height: 44, width: "auto" }}
-              />
+              <BrandLogo src={logoSrc} markHeight={44} />
             ) : (
               <Typography
                 component="span"
