@@ -132,7 +132,9 @@ export default function MobileProjectDetailPopup({
           justifyContent: "center",
           p: "16px",
           boxSizing: "border-box",
-          bgcolor: "rgba(34, 6, 15, 0.28)",
+          bgcolor: "rgba(34, 6, 15, 0.45)",
+          backdropFilter: "blur(28px)",
+          WebkitBackdropFilter: "blur(28px)",
           opacity: shown ? 1 : 0,
           transition: reduced ? "none" : "opacity 280ms ease",
         }}

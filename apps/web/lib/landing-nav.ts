@@ -21,6 +21,10 @@ export const DESKTOP_NAV_LINKS = [
 export const MENU_ICONS = [
   "send",
   "search",
+  "page",
+  "link",
+  "chart",
+  "test",
   "video",
   "character",
   "drama",

@@ -2,6 +2,10 @@
 export const MENU_ICONS = [
   "send",
   "search",
+  "page",
+  "link",
+  "chart",
+  "test",
   "video",
   "character",
   "drama",
@@ -15,6 +19,10 @@ export type MenuIconName = (typeof MENU_ICONS)[number];
 export const MENU_ICON_LABELS: Record<MenuIconName, string> = {
   send: "Send",
   search: "Search",
+  page: "Page",
+  link: "Link",
+  chart: "Chart",
+  test: "Test",
   video: "Video",
   character: "Character",
   drama: "Drama",
