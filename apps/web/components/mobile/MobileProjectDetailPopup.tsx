@@ -2,98 +2,48 @@
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import ProjectBodyText from "@/components/landing/ProjectBodyText";
+import { usePathname } from "next/navigation";
+import { FeatureIcon } from "@/components/landing/ProjectDetailPopup";
 import ShowcaseMedia from "@/components/landing/ShowcaseMedia";
+import { useTelegramHref } from "@/components/landing/TelegramHref";
+import { useMobileSheet } from "@/components/mobile/use-mobile-sheet";
+import { GOLD_INK, GOLD_SOLID, GOLD_TEXT, GOLD_TEXT_GLOW, goldButtonSx } from "@/lib/gold-theme";
+import { MOBILE_BREAKPOINT } from "@/lib/landing-layout-mobile";
+import { CJK_FONT, sheetCopy, type Locale } from "@/lib/locale";
+import { isVideoUrl } from "@/lib/project-media";
 import {
-  mobileSheetMotion,
-  useMobileSheet,
-} from "@/components/mobile/use-mobile-sheet";
-import { goldTextSx } from "@/lib/gold-theme";
-import {
+  landingPageUrl,
   projectGalleryMedia,
   type ShowcaseProject,
 } from "@/lib/projects";
-import {
-  MOBILE_BREAKPOINT,
-  MOBILE_DESIGN_WIDTH,
-  MOBILE_GUTTER,
-  MOBILE_POPUP_BG,
-  MOBILE_STAGE_ZOOM,
-  MOBILE_VIEWPORT_HEIGHT_CSS,
-} from "@/lib/landing-layout-mobile";
+
+/** Shown until a project is saved with its own popup copy. Same stand-in as the web popup. */
+const SAMPLE_SHEET = {
+  subtitle: "Search Growth Solutions for Long-Term Visibility.",
+  features: [
+    { label: "Keyword Research", icon: "search" as const },
+    { label: "On-Page SEO", icon: "gear" as const },
+    { label: "Content Creation", icon: "doc" as const },
+    { label: "Backlink Building", icon: "link" as const },
+    { label: "SEO Reporting", icon: "chart" as const },
+    { label: "Expert Consultation", icon: "headset" as const },
+  ],
+  whyIt:
+    "Paid ads can bring quick visibility, but long-term growth needs more than advertising alone. Without a strong Google presence, potential customers may find your competitors instead.",
+  howWeHelp:
+    "We help businesses increase their Google visibility and attract relevant organic traffic through strategic keyword research, on-page optimization, quality content, and backlink building. With customized strategies and weekly reporting, we support sustainable growth and reduce reliance on paid advertising.",
+  ctaText: "Get Your Free SEO Audit",
+  footerText: "Build Visibility. Drive Traffic. Grow Your Business.",
+};
 
 const barlow = {
-  fontFamily:
-    'var(--font-barlow-semi-condensed), "Barlow Semi Condensed", sans-serif',
+  fontFamily: 'var(--font-barlow-semi-condensed), "Barlow Semi Condensed", sans-serif',
 } as const;
 
-const HEADER_H = 74;
-const PHOTO_H = 574;
-const PANEL_RADIUS = 28;
-/** The sheet is full bleed and rides up over the photo, so the photo shows
- *  only through the two rounded corner cutouts. */
-const PANEL_OVERLAP = 40;
-
-const labelSx = {
-  ...barlow,
-  m: 0,
-  fontWeight: 500,
-  fontSize: 16,
-  lineHeight: "160%",
-  letterSpacing: "0.02em",
-  color: "rgba(255, 255, 255, 0.5)",
-} as const;
-
-const bodySx = {
-  ...barlow,
-  m: 0,
-  width: "100%",
-  minWidth: 0,
-  fontWeight: 500,
-  fontSize: 16,
-  lineHeight: "160%",
-  letterSpacing: "0.02em",
-  color: "#FFFFFF",
-  overflowWrap: "anywhere",
-  whiteSpace: "pre-wrap",
-} as const;
-
-function ChevronDownIcon() {
-  return (
-    <Box
-      component="svg"
-      viewBox="0 0 24 24"
-      aria-hidden
-      sx={{ width: 26, height: 26, display: "block" }}
-    >
-      <path
-        d="M5 9l7 7 7-7"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Box>
-  );
-}
-
-function Section({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Box sx={{ mt: "40px" }}>
-      <Typography sx={labelSx}>{label}</Typography>
-      <Box sx={{ mt: "8px" }}>{children}</Box>
-    </Box>
-  );
-}
+const GOLD = "#F6C15A";
+const VISIBLE_THUMBS = 4;
 
 export default function MobileProjectDetailPopup({
   project,
@@ -103,116 +53,67 @@ export default function MobileProjectDetailPopup({
   onClose: () => void;
 }) {
   const open = project !== null;
-  const { present, shown, reduced, onTransitionEnd } = useMobileSheet(open);
-  const held = useRef(project);
-  if (project) held.current = project;
-  const detail = held.current;
-  const [thumb, setThumb] = useState(0);
-  const [dragX, setDragX] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const swipeStart = useRef<{ x: number; y: number; axis: "x" | "y" | null } | null>(null);
-  const photoRef = useRef<HTMLDivElement>(null);
+  const { present, shown, reduced } = useMobileSheet(open);
+  const pathname = usePathname();
+  const telegramHref = useTelegramHref();
+  const locale: Locale = pathname === "/zh" || pathname.startsWith("/zh/") ? "zh" : "en";
+  const labels = sheetCopy(locale);
+  const face = locale === "zh" ? { fontFamily: CJK_FONT } : null;
+  const [slide, setSlide] = useState(0);
+  const [thumbWindow, setThumbWindow] = useState(0);
 
   useEffect(() => {
-    setThumb(0);
-    setDragX(0);
-    setDragging(false);
-  }, [detail?.id]);
-
-  const galleryCount = detail
-    ? projectGalleryMedia(detail).media.length
-    : 0;
-
-  useEffect(() => {
-    if (!present || galleryCount < 2 || dragging) return;
-    const id = window.setInterval(() => {
-      setThumb((current) => (current + 1) % galleryCount);
-    }, 5000);
-    return () => window.clearInterval(id);
-  }, [present, galleryCount, dragging, detail?.id]);
+    setSlide(0);
+    setThumbWindow(0);
+  }, [project?.id]);
 
   useEffect(() => {
     if (!present) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKeyDown);
-
-    // CSS hides this portal past the breakpoint, but the state would survive
-    // and keep the scroll lock on, freezing the desktop page.
     const media = window.matchMedia(`(min-width: ${MOBILE_BREAKPOINT}px)`);
     const onBreakpointChange = () => {
       if (media.matches) onClose();
     };
     media.addEventListener("change", onBreakpointChange);
     onBreakpointChange();
-
     return () => {
-      document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
       media.removeEventListener("change", onBreakpointChange);
     };
   }, [present, onClose]);
 
-  if (!present || !detail || typeof document === "undefined") return null;
+  if (!present || !project || typeof document === "undefined") return null;
 
-  const { media } = projectGalleryMedia(detail);
-  const imageCount = media.length;
+  const hasSheet =
+    Boolean(project.subtitle || project.whyIt || project.howWeHelp || project.ctaText || project.footerText) ||
+    project.features.length > 0;
+  const sheet = hasSheet ? project : { ...project, ...SAMPLE_SHEET };
+  const mainSrc = project.mainImageUrl.trim();
+  const details = projectGalleryMedia(project).media.filter((url) => url !== mainSrc);
+  const media = mainSrc ? [mainSrc, ...details] : details;
+  const imageSrc = media[slide] ?? null;
+  const canSlide = media.length > 1;
+  const landingUrl = landingPageUrl(project.landingUrl);
+  const buttonUrl = landingPageUrl(project.buttonUrl);
 
-  function localDrag(dx: number) {
-    const photo = photoRef.current;
-    const visual = photo?.getBoundingClientRect().width ?? 0;
-    if (!photo || !visual) return dx;
-    return dx * (photo.offsetWidth / visual);
-  }
-
-  function onPhotoTouchStart(event: TouchEvent) {
-    if (imageCount < 2) return;
-    const touch = event.changedTouches[0];
-    swipeStart.current = { x: touch.clientX, y: touch.clientY, axis: null };
-  }
-
-  function onPhotoTouchMove(event: TouchEvent) {
-    const start = swipeStart.current;
-    if (!start || imageCount < 2) return;
-
-    const touch = event.changedTouches[0];
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (!start.axis) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      start.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-    }
-    if (start.axis !== "x") return;
-
-    let offset = localDrag(dx);
-    const atStart = thumb === 0 && offset > 0;
-    const atEnd = thumb === imageCount - 1 && offset < 0;
-    if (atStart || atEnd) offset *= 0.35;
-    setDragging(true);
-    setDragX(offset);
-  }
-
-  function onPhotoTouchEnd(event: TouchEvent) {
-    const start = swipeStart.current;
-    swipeStart.current = null;
-    setDragging(false);
-    setDragX(0);
-    if (!start || start.axis !== "x" || imageCount < 2) return;
-
-    const touch = event.changedTouches[0];
-    const dx = touch.clientX - start.x;
-    const width = photoRef.current?.getBoundingClientRect().width ?? 1;
-    if (Math.abs(dx) < Math.max(40, width * 0.18)) return;
-
-    setThumb((current) => {
-      if (dx < 0) return Math.min(current + 1, imageCount - 1);
-      return Math.max(current - 1, 0);
+  function goTo(index: number) {
+    if (media.length < 1) return;
+    const next = ((index % media.length) + media.length) % media.length;
+    setSlide(next);
+    const detailIndex = mainSrc ? next - 1 : next;
+    if (detailIndex < 0) return;
+    setThumbWindow((current) => {
+      if (detailIndex < current) return detailIndex;
+      if (detailIndex >= current + VISIBLE_THUMBS) return detailIndex - VISIBLE_THUMBS + 1;
+      return current;
     });
   }
+
+  const maxThumbWindow = Math.max(0, details.length - VISIBLE_THUMBS);
+  const thumbSlice = details.slice(thumbWindow, thumbWindow + VISIBLE_THUMBS);
 
   return createPortal(
     <div
@@ -220,223 +121,412 @@ export default function MobileProjectDetailPopup({
       style={{ position: "fixed", inset: 0, zIndex: 220 }}
     >
       <Box
-        role="dialog"
-        aria-modal
-        aria-labelledby="mobile-project-detail-title"
-        onTransitionEnd={onTransitionEnd}
+        onClick={onClose}
         sx={{
-          width: MOBILE_DESIGN_WIDTH,
-          height: MOBILE_VIEWPORT_HEIGHT_CSS,
-          zoom: MOBILE_STAGE_ZOOM,
-          bgcolor: MOBILE_POPUP_BG,
-          overflowY: "auto",
-          overscrollBehavior: "contain",
-          ...mobileSheetMotion(shown, reduced),
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          p: "16px",
+          boxSizing: "border-box",
+          bgcolor: "rgba(34, 6, 15, 0.28)",
+          opacity: shown ? 1 : 0,
+          transition: reduced ? "none" : "opacity 280ms ease",
         }}
       >
         <Box
-          sx={{
-            position: "sticky",
-            top: 0,
-            zIndex: 2,
-            height: HEADER_H,
-            px: `${MOBILE_GUTTER}px`,
-            bgcolor: "#2E0E1E",
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <Box
-            component="button"
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            sx={{
-              p: 0,
-              m: 0,
-              border: 0,
-              bgcolor: "transparent",
-              appearance: "none",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <ChevronDownIcon />
-          </Box>
-          <Typography
-            sx={{
-              ...barlow,
-              m: 0,
-              flexGrow: 1,
-              textAlign: "center",
-              fontWeight: 600,
-              fontSize: 20,
-              lineHeight: "24px",
-              color: "#FFFFFF",
-              // Keep the label optically centred against the close button.
-              mr: "26px",
-            }}
-          >
-            Project Details
-          </Typography>
-        </Box>
-
-        <Box
-          ref={photoRef}
-          onTouchStart={onPhotoTouchStart}
-          onTouchMove={onPhotoTouchMove}
-          onTouchEnd={onPhotoTouchEnd}
-          onTouchCancel={onPhotoTouchEnd}
+          id="mobile-project-detail"
+          role="dialog"
+          aria-modal
+          aria-labelledby="mobile-project-detail-title"
+          onClick={(event) => event.stopPropagation()}
           sx={{
             position: "relative",
+            display: "flex",
+            flexDirection: "column",
             width: "100%",
-            height: PHOTO_H,
+            maxWidth: 420,
+            maxHeight: "100%",
+            boxSizing: "border-box",
+            bgcolor: "rgba(22, 9, 4, 0.42)",
+            backdropFilter: "blur(22px) saturate(1.4)",
+            WebkitBackdropFilter: "blur(22px) saturate(1.4)",
+            border: "1.5px solid rgba(255, 196, 92, 0.92)",
+            boxShadow: "0 0 28px rgba(255, 150, 30, 0.38), inset 0 0 48px rgba(255, 140, 20, 0.08)",
+            borderRadius: "22px",
             overflow: "hidden",
-            touchAction: "pan-y",
           }}
         >
           <Box
             sx={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              zIndex: 5,
               display: "flex",
-              height: "100%",
-              width: imageCount > 0 ? `${imageCount * 100}%` : "100%",
-              transform:
-                imageCount > 0
-                  ? `translateX(calc(${(-thumb * 100) / imageCount}% + ${dragX}px))`
-                  : "none",
-              transition: dragging || reduced ? "none" : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+              alignItems: "center",
+              justifyContent: "space-between",
+              px: "16px",
+              pt: "14px",
+              pb: "10px",
+              pointerEvents: "none",
             }}
           >
-            {media.map((src, index) => (
+            <Box
+              aria-hidden
+              sx={{
+                position: "absolute",
+                inset: 0,
+                background: "rgba(72, 28, 44, 0.34)",
+                backdropFilter: "blur(18px) saturate(1.5)",
+                WebkitBackdropFilter: "blur(18px) saturate(1.5)",
+                boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.16)",
+                maskImage: "linear-gradient(180deg, #000 0%, #000 55%, transparent 100%)",
+                WebkitMaskImage: "linear-gradient(180deg, #000 0%, #000 55%, transparent 100%)",
+              }}
+            />
+            <Box
+              component="img"
+              src="/landing/logo.png"
+              alt="VisionCraft"
+              sx={{ height: 28, width: "auto", display: "block", pointerEvents: "auto" }}
+            />
+            <Box
+              component="button"
+              type="button"
+              aria-label="Close"
+              onClick={onClose}
+              sx={{
+                width: 32,
+                height: 32,
+                p: 0,
+                border: "1.5px solid rgba(255, 196, 92, 0.9)",
+                borderRadius: "50%",
+                bgcolor: "rgba(20, 8, 4, 0.35)",
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+                boxShadow: "0 0 12px rgba(255, 160, 40, 0.35)",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                pointerEvents: "auto",
+              }}
+            >
+              <Box component="svg" viewBox="0 0 16 16" aria-hidden sx={{ width: 14, height: 14, display: "block" }}>
+                <path d="M3 3 13 13M13 3 3 13" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" />
+              </Box>
+            </Box>
+          </Box>
+
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              scrollbarWidth: "none",
+              "&::-webkit-scrollbar": { display: "none" },
+              px: "16px",
+              pt: "56px",
+              pb: "20px",
+            }}
+          >
+            <Box sx={{ position: "relative", width: "100%" }}>
               <Box
-                key={`${detail.id}-${index}`}
                 sx={{
                   position: "relative",
-                  width: `${100 / Math.max(imageCount, 1)}%`,
-                  height: "100%",
-                  flexShrink: 0,
-                  background:
-                    "linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(198, 206, 214, 0.36) 42%, rgba(132, 140, 150, 0.42) 100%)",
-                  backdropFilter: "blur(22px) saturate(1.35)",
-                  WebkitBackdropFilter: "blur(22px) saturate(1.35)",
+                  width: "100%",
+                  aspectRatio: "3 / 2",
+                  overflow: "hidden",
+                  bgcolor: "transparent",
+                  border: "1.5px solid rgba(255, 196, 92, 0.85)",
+                  boxShadow: "0 0 18px rgba(255, 160, 40, 0.28)",
+                  borderRadius: "14px",
                 }}
               >
-                {src ? (
+                {imageSrc ? (
                   <ShowcaseMedia
-                    src={src}
-                    alt=""
+                    src={imageSrc}
+                    alt={project.name}
                     sizes="100vw"
-                    objectFit="cover"
-                    filter="drop-shadow(0 0 1px rgba(255, 255, 255, 0.55)) drop-shadow(0 12px 22px rgba(0, 0, 0, 0.4))"
+                    objectFit="contain"
+                    playOnClick={isVideoUrl(imageSrc)}
                   />
                 ) : null}
               </Box>
-            ))}
-          </Box>
-
-          {imageCount > 1 ? (
-            <Box
-              sx={{
-                position: "absolute",
-                zIndex: 1,
-                left: 0,
-                right: 0,
-                bottom: `${PANEL_OVERLAP + 16}px`,
-                display: "flex",
-                justifyContent: "center",
-                gap: "10px",
-              }}
-            >
-              {media.map((_, index) => (
-                <Box
-                  key={index}
-                  component="button"
-                  type="button"
-                  aria-label={`Media ${index + 1}`}
-                  onClick={() => setThumb(index)}
-                  sx={{
-                    p: 0,
-                    m: 0,
-                    border: 0,
-                    appearance: "none",
-                    cursor: "pointer",
-                    width: 7,
-                    height: 7,
-                    borderRadius: "50%",
-                    bgcolor:
-                      thumb === index ? "#FFFFFF" : "rgba(255, 255, 255, 0.4)",
-                  }}
-                />
-              ))}
+              {canSlide ? (
+                <>
+                  <Arrow direction="prev" onClick={() => goTo(slide - 1)} />
+                  <Arrow direction="next" onClick={() => goTo(slide + 1)} />
+                </>
+              ) : null}
             </Box>
-          ) : null}
-        </Box>
 
-        <Box
-          sx={{
-            position: "relative",
-            mt: `-${PANEL_OVERLAP}px`,
-            minWidth: 0,
-            px: `${MOBILE_GUTTER}px`,
-            pt: "34px",
-            pb: "80px",
-            overflow: "hidden",
-            borderRadius: `${PANEL_RADIUS}px ${PANEL_RADIUS}px 0 0`,
-            // The panel is the page colour with a faint lift along its top edge.
-            background: `linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 70px), ${MOBILE_POPUP_BG}`,
-          }}
-        >
-          <Typography sx={labelSx}>Project Name</Typography>
-          <Typography
-            id="mobile-project-detail-title"
-            component="h2"
-            sx={{
-              ...barlow,
-              m: 0,
-              mt: "8px",
-              fontWeight: 600,
-              fontSize: 26,
-              lineHeight: "36px",
-              overflowWrap: "anywhere",
-              ...goldTextSx,
-            }}
-          >
-            {detail.name}
-          </Typography>
+            {details.length > 0 ? (
+              <Box sx={{ display: "flex", alignItems: "center", gap: "6px", mt: "16px" }}>
+                {details.length > VISIBLE_THUMBS ? (
+                  <Arrow
+                    direction="prev"
+                    inline
+                    disabled={thumbWindow === 0}
+                    label="Scroll thumbnails back"
+                    onClick={() => setThumbWindow((current) => Math.max(0, current - 1))}
+                  />
+                ) : null}
+                <Box sx={{ flex: 1, display: "flex", gap: "8px", minWidth: 0 }}>
+                  {thumbSlice.map((src, offset) => {
+                    const detailIndex = thumbWindow + offset;
+                    const mediaIndex = mainSrc ? detailIndex + 1 : detailIndex;
+                    return (
+                      <Box
+                        key={`${src}-${detailIndex}`}
+                        component="button"
+                        type="button"
+                        aria-label={`Media ${detailIndex + 1}`}
+                        onClick={() => goTo(mediaIndex)}
+                        sx={{
+                          position: "relative",
+                          flex: "0 0 auto",
+                          width: "calc((100% - 24px) / 4)",
+                          aspectRatio: "3 / 2",
+                          p: 0,
+                          overflow: "hidden",
+                          borderRadius: "8px",
+                          cursor: "pointer",
+                          bgcolor: "#120804",
+                          border: mediaIndex === slide ? `1.5px solid ${GOLD}` : "1.5px solid rgba(255, 196, 92, 0.35)",
+                        }}
+                      >
+                        <ShowcaseMedia src={src} alt="" sizes="80px" objectFit="contain" autoPlay={false} />
+                      </Box>
+                    );
+                  })}
+                </Box>
+                {details.length > VISIBLE_THUMBS ? (
+                  <Arrow
+                    direction="next"
+                    inline
+                    disabled={thumbWindow >= maxThumbWindow}
+                    label="Scroll thumbnails forward"
+                    onClick={() => setThumbWindow((current) => Math.min(maxThumbWindow, current + 1))}
+                  />
+                ) : null}
+              </Box>
+            ) : null}
 
-          <Section label="Tags">
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: "9px" }}>
-              {detail.tags.map((tag) => (
-                <Box
-                  key={tag}
+            <Box sx={{ display: "flex", flexDirection: "column", gap: "16px", mt: "18px" }}>
+              <Box>
+                <Label locale={locale}>{labels.productName}</Label>
+                <Typography
+                  id="mobile-project-detail-title"
+                  component="h2"
                   sx={{
-                    boxSizing: "border-box",
-                    py: "7px",
-                    px: "13px",
-                    bgcolor: "rgba(255, 255, 255, 0.03)",
-                    border: "1px solid rgba(255, 255, 255, 0.12)",
-                    borderRadius: "16px",
+                    ...barlow,
+                    m: 0,
+                    mt: "4px",
+                    fontWeight: 700,
+                    fontSize: 28,
+                    lineHeight: "34px",
+                    backgroundImage: GOLD_TEXT,
+                    backgroundClip: "text",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    filter: GOLD_TEXT_GLOW,
+                    overflowWrap: "anywhere",
                   }}
                 >
-                  <Typography sx={bodySx}>
-                    {tag.replace(/\.\.\.$/, "")}
+                  {sheet.name}
+                </Typography>
+                {sheet.subtitle ? (
+                  <Typography sx={{ ...barlow, ...face, m: 0, mt: "6px", fontSize: 14, lineHeight: 1.5, color: "rgba(255,255,255,0.88)" }}>
+                    {sheet.subtitle}
+                  </Typography>
+                ) : null}
+              </Box>
+
+              {sheet.features.length > 0 ? (
+                <Box>
+                  <Label locale={locale}>{labels.keyFeatures}</Label>
+                  <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", mt: "8px" }}>
+                    {sheet.features.map((feature, index) => (
+                      <Box
+                        key={`${feature.icon}-${feature.label}-${index}`}
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          minWidth: 0,
+                          px: "10px",
+                          py: "7px",
+                          border: "1px solid rgba(255, 196, 92, 0.55)",
+                          borderRadius: "999px",
+                          bgcolor: "rgba(40, 16, 6, 0.55)",
+                        }}
+                      >
+                        <FeatureIcon name={feature.icon} size={16} />
+                        <Typography sx={{ ...barlow, m: 0, fontSize: 12, lineHeight: 1.2, color: "#FFFFFF" }}>
+                          {feature.label}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Box>
+                </Box>
+              ) : null}
+
+              {sheet.whyIt ? (
+                <Box>
+                  <Label locale={locale}>{labels.whyYouNeedIt}</Label>
+                  <Typography sx={{ ...barlow, ...face, m: 0, mt: "6px", fontSize: 14, lineHeight: 1.55, color: "#FFFFFF", whiteSpace: "pre-wrap" }}>
+                    {sheet.whyIt}
                   </Typography>
                 </Box>
-              ))}
+              ) : null}
+
+              {sheet.howWeHelp ? (
+                <Box>
+                  <Label locale={locale}>{labels.howWeHelp}</Label>
+                  <Typography sx={{ ...barlow, ...face, m: 0, mt: "6px", fontSize: 14, lineHeight: 1.55, color: "#FFFFFF", whiteSpace: "pre-wrap" }}>
+                    {sheet.howWeHelp}
+                  </Typography>
+                </Box>
+              ) : null}
+
+              {landingUrl ? (
+                <Box>
+                  <Label locale={locale}>{labels.visitSite}</Label>
+                  <Typography
+                    component="a"
+                    href={landingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    sx={{ ...barlow, ...face, display: "inline-block", mt: "6px", fontSize: 14, color: "#FFFFFF", textDecoration: "underline", textUnderlineOffset: "0.18em" }}
+                  >
+                    {project.landingUrl.trim()}
+                  </Typography>
+                </Box>
+              ) : null}
+
+              {sheet.ctaText || sheet.footerText ? (
+                <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", pt: "4px" }}>
+                  {sheet.ctaText ? (
+                    <Box
+                      component="a"
+                      href={buttonUrl ?? telegramHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "8px",
+                        height: 44,
+                        px: "22px",
+                        borderRadius: "999px",
+                        textDecoration: "none",
+                        ...goldButtonSx,
+                        ...barlow,
+                        ...face,
+                        fontWeight: 600,
+                        fontSize: 15,
+                        color: GOLD_INK,
+                      }}
+                    >
+                      {sheet.ctaText}
+                      <Box component="span" aria-hidden>→</Box>
+                    </Box>
+                  ) : null}
+                  {sheet.footerText ? (
+                    <Typography sx={{ ...barlow, ...face, m: 0, textAlign: "center", fontSize: 13, color: "rgba(255, 220, 160, 0.78)" }}>
+                      {sheet.footerText}
+                    </Typography>
+                  ) : null}
+                </Box>
+              ) : null}
             </Box>
-          </Section>
-
-          <Section label="Challenge">
-            <ProjectBodyText value={detail.challenge} sx={bodySx} />
-          </Section>
-
-          <Section label="Solution">
-            <ProjectBodyText value={detail.solution} sx={bodySx} />
-          </Section>
+          </Box>
         </Box>
       </Box>
     </div>,
     document.body,
+  );
+}
+
+function Label({ children, locale }: { children: string; locale: Locale }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
+      <Box sx={{ width: 3, height: 16, borderRadius: 2, background: GOLD_SOLID, flexShrink: 0 }} />
+      <Typography
+        sx={{
+          ...(locale === "zh" ? { fontFamily: CJK_FONT } : barlow),
+          m: 0,
+          fontWeight: 600,
+          fontSize: 14,
+          letterSpacing: "0.04em",
+          color: GOLD,
+        }}
+      >
+        {children}
+      </Typography>
+    </Box>
+  );
+}
+
+function Arrow({
+  direction,
+  onClick,
+  inline = false,
+  disabled = false,
+  label,
+}: {
+  direction: "prev" | "next";
+  onClick: () => void;
+  inline?: boolean;
+  disabled?: boolean;
+  label?: string;
+}) {
+  const prev = direction === "prev";
+  return (
+    <Box
+      component="button"
+      type="button"
+      aria-label={label ?? (prev ? "Previous" : "Next")}
+      disabled={disabled}
+      onClick={onClick}
+      sx={{
+        position: inline ? "relative" : "absolute",
+        top: inline ? undefined : "50%",
+        left: inline ? undefined : prev ? 8 : "auto",
+        right: inline ? undefined : prev ? "auto" : 8,
+        transform: inline ? undefined : "translateY(-50%)",
+        zIndex: inline ? undefined : 3,
+        flexShrink: 0,
+        width: 28,
+        height: 28,
+        p: 0,
+        border: inline ? "1px solid rgba(255, 255, 255, 0.18)" : 0,
+        borderRadius: "50%",
+        bgcolor: "rgba(20, 8, 4, 0.55)",
+        color: "#FFFFFF",
+        cursor: disabled ? "default" : "pointer",
+        opacity: disabled ? 0.35 : 1,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Box component="svg" viewBox="0 0 16 16" aria-hidden sx={{ width: 14, height: 14, display: "block" }}>
+        <path
+          d={prev ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"}
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Box>
+    </Box>
   );
 }

@@ -45,54 +45,15 @@ body {
   background: transparent;
 }
 
-/* A fixed layer instead of `background-attachment: fixed`, which iOS ignores and the scaled stage breaks. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--site-bg);
-}
-
+/* The old full-page photo stays off, same as desktop. Each section paints its own picture. */
+body::before,
 body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--site-sparkle);
-  mix-blend-mode: screen;
-  animation: site-sparkle-breathe 6s ease-in-out infinite alternate;
+  content: none;
 }
 
-@keyframes site-sparkle-breathe {
-  0% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::after {
-    animation: none;
-    opacity: 0.8;
-  }
-}
-
-@media (min-width: 768px) {
-  body::before,
-  body::after {
-    display: none;
-  }
-}
-
-/* For layers that must stay opaque (stacked mobile pages) yet read as the same backdrop. */
+/* Opaque field for sticky mobile pages. The photo backdrop is gone. */
 .site-bg-surface {
-  background: var(--site-bg);
-  background-attachment: fixed;
+  background: var(--background);
 }
 
 body {
@@ -287,88 +248,6 @@ body {
 @media (min-width: 768px) {
   .mobile-portal-root {
     display: none !important;
-  }
-}
-
-@keyframes solutions-dot-wave {
-  0%,
-  100% {
-    fill: rgb(255, 92, 154);
-  }
-  38%,
-  52% {
-    fill: rgb(255, 222, 120);
-  }
-}
-
-.solutions-morph svg path,
-.solutions-morph svg ellipse {
-  animation-name: solutions-dot-wave;
-  animation-duration: 2.2s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .solutions-morph svg path,
-  .solutions-morph svg ellipse {
-    animation: none;
-    fill: rgb(255, 222, 120);
-  }
-}
-
-@keyframes solutions-title-flow {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 100% 50%;
-  }
-}
-
-.solutions-title-flow {
-  background-image: linear-gradient(
-    90deg,
-    #E8891C 0%,
-    #FFD866 25%,
-    #FFF6D8 50%,
-    #FFD866 75%,
-    #E8891C 100%
-  );
-  background-size: 220% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: solutions-title-flow 4.5s ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 18px rgba(255, 184, 72, 0.45));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .solutions-title-flow {
-    animation: none;
-    background-position: 40% 50%;
-  }
-}
-
-/* Scroll-linked hold for the desktop service rows; the range and --hold-shift
-   are set per row from SolutionsStickyRows. Without support the copy simply
-   scrolls, since the shift defaults to 0. */
-@keyframes service-copy-hold {
-  from {
-    transform: translate3d(0, calc(-1 * var(--hold-shift, 0px)), 0);
-  }
-  to {
-    transform: translate3d(0, var(--hold-shift, 0px), 0);
-  }
-}
-
-@supports (animation-timeline: scroll()) {
-  .service-copy-hold {
-    animation: service-copy-hold linear both;
-    animation-timeline: scroll(root);
   }
 }
 

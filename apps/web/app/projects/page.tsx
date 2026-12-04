@@ -2,22 +2,18 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Navbar from "@/components/landing/Navbar";
 import ProjectShowcaseGallery from "@/components/landing/ProjectShowcaseGallery";
-import MobileProjectsPage from "@/components/mobile/MobileProjectsPage";
+import RedirectNarrow from "@/app/projects/RedirectNarrow";
 import { goldTextSx } from "@/lib/gold-theme";
 import { getLandingLogoSrc } from "@/lib/landing-assets";
 import { showcaseTitle } from "@/lib/landing-content";
-import { CJK_FONT } from "@/lib/locale";
+import { CJK_FONT, withLocale } from "@/lib/locale";
 import {
   LANDING_DESIGN_WIDTH,
   PROJECTS_PAGE_COLUMNS,
   figmaPx,
   projectsGridHeight,
 } from "@/lib/landing-layout";
-import {
-  DESKTOP_ONLY,
-  FORCE_DESKTOP_STAGE,
-  MOBILE_ONLY,
-} from "@/lib/landing-layout-mobile";
+import { FORCE_DESKTOP_STAGE, MOBILE_ONLY } from "@/lib/landing-layout-mobile";
 import { getLocale } from "@/lib/get-locale";
 import { listProjects, localizeProjects } from "@/lib/projects";
 
@@ -132,11 +128,7 @@ export default async function ProjectsPage() {
         </Box>
       </Box>
 
-      {FORCE_DESKTOP_STAGE ? null : (
-        <Box sx={{ [DESKTOP_ONLY]: { display: "none" } }}>
-          <MobileProjectsPage projects={projects} logoSrc={logoSrc} />
-        </Box>
-      )}
+      {FORCE_DESKTOP_STAGE ? null : <RedirectNarrow href={withLocale("/", locale)} />}
     </Box>
   );
 }

@@ -438,7 +438,7 @@ function SheetLabel({ children, locale }: { children: string; locale: Locale }) 
   );
 }
 
-function FeatureIcon({ name }: { name: FeatureIconName }) {
+export function FeatureIcon({ name, size }: { name: FeatureIconName; size?: number }) {
   const common = {
     fill: "none",
     stroke: POPUP_GOLD,
@@ -451,7 +451,7 @@ function FeatureIcon({ name }: { name: FeatureIconName }) {
       component="svg"
       viewBox="0 0 24 24"
       aria-hidden
-      sx={{ width: figmaPx(20), height: figmaPx(20), flexShrink: 0 }}
+      sx={{ width: size ?? figmaPx(20), height: size ?? figmaPx(20), flexShrink: 0 }}
     >
       {name === "search" ? (
         <>

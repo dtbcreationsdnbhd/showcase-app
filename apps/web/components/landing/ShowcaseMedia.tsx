@@ -130,14 +130,27 @@ function VideoMedia({
         }}
         sx={{
           position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit,
-          objectPosition,
           zIndex: 1,
           filter,
           pointerEvents: "none",
+          bgcolor: "transparent",
+          ...(objectFit === "cover"
+            ? {
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit,
+                objectPosition,
+              }
+            : {
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                maxWidth: "100%",
+                maxHeight: "100%",
+                width: "auto",
+                height: "auto",
+              }),
         }}
       />
       {playOnClick ? (

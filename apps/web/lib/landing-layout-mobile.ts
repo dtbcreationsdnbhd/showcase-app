@@ -6,10 +6,10 @@ export const MOBILE_DESIGN_HEIGHT = 956;
 export const MOBILE_BREAKPOINT = 768;
 
 /**
- * Phone widths use the desktop stage until the mobile tree has its own
- * language switch. Flip this off to restore the mobile pages.
+ * When true, phone widths keep the desktop stage. Off so widths under
+ * MOBILE_BREAKPOINT render the mobile tree.
  */
-export const FORCE_DESKTOP_STAGE = true;
+export const FORCE_DESKTOP_STAGE = false;
 export const MOBILE_ONLY = `@media (max-width: ${MOBILE_BREAKPOINT - 1}px)`;
 export const DESKTOP_ONLY = `@media (min-width: ${MOBILE_BREAKPOINT}px)`;
 
@@ -37,7 +37,7 @@ export function mobileAnchorId(name: string): string {
 export const MOBILE_NAV_HEIGHT = 100;
 /** Hero fills one frame; the photo is a portrait crop, not the desktop 1440x900. */
 export const MOBILE_HERO_HEIGHT = MOBILE_DESIGN_HEIGHT;
-/** Sections sit on the shared fixed site backdrop (see `body::before`). */
+/** Sections sit on the page color. The old fixed site photo is off. */
 export const MOBILE_SECTION_BG = "transparent";
 /** Popups cover the page, so they need a solid field. */
 export const MOBILE_POPUP_BG = "#22060F";

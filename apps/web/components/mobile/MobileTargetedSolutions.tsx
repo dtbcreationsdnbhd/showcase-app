@@ -1,107 +1,98 @@
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
+import Image from "next/image";
+import { getLocale } from "@/lib/get-locale";
 import {
-  SOLUTIONS_INTRO_SENTENCES,
-  SOLUTIONS_SUBTITLE,
-  SOLUTIONS_TITLE_WORDS,
-} from "@/lib/landing-content";
-import {
-  MOBILE_SECTION_BG,
+  MOBILE_DESIGN_WIDTH,
+  MOBILE_HERO_HEIGHT,
   mobileAnchorId,
 } from "@/lib/landing-layout-mobile";
-import { goldTextSx } from "@/lib/gold-theme";
-import MobileTitleReveal from "./MobileTitleReveal";
 
-const barlow = {
-  fontFamily:
-    'var(--font-barlow-semi-condensed), "Barlow Semi Condensed", sans-serif',
-  fontStyle: "normal",
-} as const;
+/** Same wash the hero lays over its stage. */
+const SHADE = "rgba(30, 4, 16, 0.45)";
+/** Short feather so the cards floor can show through where the two pictures meet. */
+const TOP_FADE = 48;
+const TOP_FADE_MASK = `linear-gradient(to bottom, transparent 0px, #000 ${TOP_FADE}px)`;
 
-export default function MobileTargetedSolutions() {
+export default async function MobileTargetedSolutions({
+  heroSrc,
+}: {
+  heroSrc: string | null;
+}) {
+  const locale = await getLocale();
+  const zh = locale === "zh";
+  const src = zh
+    ? "/landing/solution-content-mobile-cn.png"
+    : "/landing/solution-content-mobile-en.png";
+  const alt = zh
+    ? "精准的解决方案，助力企业实现更智慧的业务增长"
+    : "Smart solutions for smarter business growth";
+
   return (
     <Box
       component="section"
-      id={mobileAnchorId("services")}
+      id={mobileAnchorId("solutions")}
       sx={{
         position: "relative",
+        zIndex: 1,
         width: "100%",
-        bgcolor: MOBILE_SECTION_BG,
+        height: MOBILE_HERO_HEIGHT,
+        mt: `-${TOP_FADE}px`,
+        overflow: "hidden",
       }}
     >
-      <MobileTitleReveal>
-      {/* Desktop sets the two words side by side; the mobile frame stacks them. */}
       <Box
-        component="h2"
+        aria-hidden
         sx={{
-          m: 0,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
+          position: "absolute",
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: "none",
+          maskImage: TOP_FADE_MASK,
+          WebkitMaskImage: TOP_FADE_MASK,
         }}
       >
-        {SOLUTIONS_TITLE_WORDS.map((word) => (
-          <Typography
-            key={word}
-            component="span"
-            className="solutions-title-flow"
-            sx={{
-              ...barlow,
-              fontWeight: 700,
-              fontSize: 80,
-              lineHeight: "86px",
-              textTransform: "uppercase",
-              whiteSpace: "nowrap",
+        {heroSrc ? (
+          <Image
+            src={heroSrc}
+            alt=""
+            width={MOBILE_DESIGN_WIDTH}
+            height={MOBILE_HERO_HEIGHT}
+            sizes="100vw"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center center",
+              display: "block",
             }}
-          >
-            {word}
-          </Typography>
-        ))}
+          />
+        ) : null}
+        <Box sx={{ position: "absolute", inset: 0, background: SHADE }} />
       </Box>
-
-      <Typography
-        sx={{
-          ...barlow,
-          mt: "14px",
-          fontWeight: 600,
-          fontSize: 40,
-          lineHeight: "48px",
-          letterSpacing: "-0.02em",
-          textAlign: "center",
-          ...goldTextSx,
-          whiteSpace: "nowrap",
-        }}
-      >
-        {SOLUTIONS_SUBTITLE}
-      </Typography>
 
       <Box
         sx={{
-          mt: "26px",
-          mx: "auto",
+          position: "absolute",
+          inset: 0,
+          zIndex: 1,
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
-          width: 315,
+          justifyContent: "center",
         }}
       >
-        {SOLUTIONS_INTRO_SENTENCES.map((sentence) => (
-          <Typography
-            key={sentence}
-            sx={{
-              ...barlow,
-              fontWeight: 500,
-              fontSize: 14,
-              lineHeight: "140%",
-              textAlign: "center",
-              color: "#FFFFFF",
-            }}
-          >
-            {sentence}
-          </Typography>
-        ))}
+        <Box
+          component="img"
+          src={src}
+          alt={alt}
+          sx={{
+            display: "block",
+            width: "100%",
+            height: "auto",
+            pointerEvents: "none",
+            userSelect: "none",
+          }}
+        />
       </Box>
-      </MobileTitleReveal>
     </Box>
   );
 }

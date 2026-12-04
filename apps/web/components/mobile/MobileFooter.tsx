@@ -3,27 +3,27 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useEffect, useRef } from "react";
-import { COPYRIGHT_LINES } from "@/lib/landing-content";
-import { MOBILE_ACCENT_GRADIENT } from "@/lib/landing-layout-mobile";
+import { usePathname } from "next/navigation";
+import { copyrightText } from "@/lib/landing-content";
+import { GOLD_TEXT } from "@/lib/gold-theme";
+import { CJK_FONT, type Locale } from "@/lib/locale";
 
 const barlow = {
-  fontFamily:
-    'var(--font-barlow-semi-condensed), "Barlow Semi Condensed", sans-serif',
+  fontFamily: 'var(--font-barlow-semi-condensed), "Barlow Semi Condensed", sans-serif',
 } as const;
 
-const FOOTER_H = 221;
-const COPY_TOP = 25.3;
-const LETTERS = ["A", "P", "E", "X"] as const;
-const WORDMARK_SIZE = 184.3;
-/**
- * `line-height: 100%` puts the baseline 0.9em below the box, which lands the
- * cap top at y 117 and lets the rest of the glyphs run past the footer edge —
- * the mock crops them the same way.
- */
-const WORDMARK_TOP = 80.5;
+const LETTERS = ["V", "I", "S", "I", "O", "N", " ", "C", "R", "A", "F", "T"] as const;
 
-/** Hidden position, below the footer edge. Same spring as the desktop footer. */
-const TRAVEL_EM = 0.95;
+/**
+ * Same arrangement as the web footer, scaled to the 440 stage: the gold word
+ * fills the width and the footer edge crops the bottoms.
+ */
+const FOOTER_H = 92;
+const WORDMARK_SIZE = 72;
+const WORDMARK_TOP = 30;
+
+/** Same spring as the web footer. Travel is a touch longer so this shorter box still hides the letters. */
+const TRAVEL_EM = 1.12;
 const SHOW_STAGGER = 0.08;
 const STIFFNESS = 460;
 const SHOW_DAMPING = 28;
@@ -47,18 +47,30 @@ function buildSpringCurve() {
 const SPRING = buildSpringCurve();
 const SPRING_END = SPRING.length - 1;
 
+function zoomOf(node: HTMLElement) {
+  let zoom = 1;
+  let current: HTMLElement | null = node;
+  while (current) {
+    const value = Number(getComputedStyle(current).zoom);
+    if (value > 0 && value !== 1) zoom *= value;
+    current = current.parentElement;
+  }
+  return zoom;
+}
+
 export default function MobileFooter() {
   const footerRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  const locale: Locale = pathname === "/zh" || pathname.startsWith("/zh/") ? "zh" : "en";
+  const face = locale === "zh" ? { fontFamily: CJK_FONT } : barlow;
 
   useEffect(() => {
     const footer = footerRef.current;
     if (!footer) return;
 
-    const letters = [
-      ...footer.querySelectorAll<HTMLElement>(".footer-apex-letter"),
-    ];
+    const letters = [...footer.querySelectorAll<HTMLElement>(".footer-apex-letter")];
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced.matches) {
+    if (reduced.matches || letters.length === 0) {
       for (const letter of letters) letter.style.transform = "none";
       return;
     }
@@ -81,16 +93,13 @@ export default function MobileFooter() {
       clock += STEP;
       const reverse = mode !== "shown";
       let moving = false;
-
       letters.forEach((_, index) => {
         const order = reverse ? letters.length - 1 - index : index;
         if (clock < order * SHOW_STAGGER) {
           moving = true;
           return;
         }
-        const next = reverse
-          ? Math.max(0, head[index] - 1)
-          : Math.min(SPRING_END, head[index] + 1);
+        const next = reverse ? Math.max(0, head[index] - 1) : Math.min(SPRING_END, head[index] + 1);
         if (next !== head[index]) moving = true;
         head[index] = next;
         y[index] = SPRING[head[index]];
@@ -130,15 +139,10 @@ export default function MobileFooter() {
 
     const entered = () => {
       const rect = footer.getBoundingClientRect();
+      const bottom = rect.bottom * zoomOf(footer);
       const view = window.innerHeight;
-      // The zoomed stage cannot scroll the last fraction of the footer fully
-      // into view, so reaching the page end counts as the bottom edge.
-      const max = document.documentElement.scrollHeight - view;
-      const atEnd = window.scrollY >= max - 2 && rect.top < view && rect.bottom > 0;
-      if (open) {
-        return rect.bottom < view + 48 || atEnd;
-      }
-      return rect.bottom <= view + 4 || atEnd;
+      if (open) return bottom < view + 48;
+      return bottom <= view + 4;
     };
 
     const onScroll = () => {
@@ -148,6 +152,7 @@ export default function MobileFooter() {
       play(open ? "shown" : "hidden");
     };
 
+    paint();
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -167,34 +172,10 @@ export default function MobileFooter() {
         boxSizing: "border-box",
         width: "100%",
         height: FOOTER_H,
-        bgcolor: "#3A0E24",
         overflow: "hidden",
+        bgcolor: "#2A0818",
       }}
     >
-      <Typography
-        sx={{
-          ...barlow,
-          position: "absolute",
-          left: 0,
-          top: `${COPY_TOP}px`,
-          width: "100%",
-          zIndex: 1,
-          m: 0,
-          fontWeight: 500,
-          fontSize: 16.5,
-          lineHeight: "160%",
-          letterSpacing: "0.02em",
-          textAlign: "center",
-          color: "#FFFFFF",
-        }}
-      >
-        {COPYRIGHT_LINES.map((line) => (
-          <Box key={line} component="span" sx={{ display: "block" }}>
-            {line}
-          </Box>
-        ))}
-      </Typography>
-
       <Box
         aria-hidden
         className="footer-apex"
@@ -202,7 +183,7 @@ export default function MobileFooter() {
           ...barlow,
           position: "absolute",
           left: 0,
-          top: `${WORDMARK_TOP}px`,
+          top: WORDMARK_TOP,
           width: "100%",
           m: 0,
           fontWeight: 700,
@@ -213,29 +194,50 @@ export default function MobileFooter() {
           whiteSpace: "nowrap",
         }}
       >
-        {LETTERS.map((letter) => (
+        {LETTERS.map((letter, index) => (
           <Box
-            key={letter}
+            key={`${letter}-${index}`}
             component="span"
             className="footer-apex-letter"
-            data-letter={letter}
           >
             <Box
               component="span"
-              className="footer-apex-glyph"
+              className="solutions-title-3d"
               sx={{
-                backgroundImage: MOBILE_ACCENT_GRADIENT,
+                backgroundImage: GOLD_TEXT,
                 backgroundClip: "text",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 color: "transparent",
               }}
             >
-              {letter}
+              {letter === " " ? "\u00A0" : letter}
             </Box>
           </Box>
         ))}
       </Box>
+
+      <Typography
+        sx={{
+          ...face,
+          position: "absolute",
+          left: 0,
+          top: 14,
+          width: "100%",
+          zIndex: 1,
+          m: 0,
+          px: "16px",
+          boxSizing: "border-box",
+          fontWeight: 500,
+          fontSize: locale === "zh" ? 11 : 13,
+          lineHeight: "150%",
+          letterSpacing: "0.02em",
+          textAlign: "center",
+          color: "#FFFFFF",
+        }}
+      >
+        {copyrightText(locale)}
+      </Typography>
     </Box>
   );
 }

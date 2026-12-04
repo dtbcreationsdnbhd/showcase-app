@@ -12,11 +12,15 @@ import {
 import { flushSync } from "react-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { usePathname } from "next/navigation";
 import CarouselSlideMedia, {
   carouselVideoRole,
 } from "@/components/landing/CarouselSlideMedia";
 import type { HeroSlide } from "@/components/landing/HeroCarousel";
+import MobileProjectDetailPopup from "@/components/mobile/MobileProjectDetailPopup";
 import { MOBILE_DESIGN_WIDTH } from "@/lib/landing-layout-mobile";
+import { CJK_FONT } from "@/lib/locale";
+import { localizeProject, type ShowcaseProject } from "@/lib/projects";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 const barlow = {
@@ -24,9 +28,9 @@ const barlow = {
     'var(--font-barlow-semi-condensed), "Barlow Semi Condensed", sans-serif',
 } as const;
 
-const CARD_W = 168;
+const CARD_W = 232;
 const IMAGE_H = Math.round((CARD_W * 4) / 3);
-const FOOTER_H = 96;
+const FOOTER_H = 108;
 const CARD_H = IMAGE_H + FOOTER_H;
 /** Vertical room so the active card's gold glow isn't clipped by neighbours. */
 const GLOW_PAD = 24;
@@ -41,9 +45,14 @@ const CENTER_X = (MOBILE_DESIGN_WIDTH - CARD_W) / 2;
 
 export default function MobileHeroCards({
   slides,
+  projects = [],
 }: {
   slides: readonly HeroSlide[];
+  projects?: readonly ShowcaseProject[];
 }) {
+  const pathname = usePathname();
+  const locale = pathname === "/zh" || pathname.startsWith("/zh/") ? "zh" : "en";
+  const [selected, setSelected] = useState<ShowcaseProject | null>(null);
   const n = slides.length;
   const reduced = usePrefersReducedMotion();
   const initialPos = Math.max(n, n + Math.min(1, Math.max(0, n - 1)));
@@ -232,8 +241,14 @@ export default function MobileHeroCards({
               tabIndex={isClone ? -1 : undefined}
               onDragStart={(e) => e.preventDefault()}
               onClick={(e) => {
-                if (isClone) {
+                if (isClone || suppressClick.current) {
                   e.preventDefault();
+                  return;
+                }
+                const project = projects.find((item) => item.id === slide.key);
+                if (project) {
+                  e.preventDefault();
+                  setSelected(localizeProject(project, locale));
                   return;
                 }
                 if (j !== pos) {
@@ -298,7 +313,7 @@ export default function MobileHeroCards({
                     ...barlow,
                     m: 0,
                     fontWeight: 600,
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: "0.06em",
                     textTransform: "uppercase",
                     color: "#FFD77A",
@@ -312,7 +327,7 @@ export default function MobileHeroCards({
                     m: 0,
                     mt: "3px",
                     fontWeight: 600,
-                    fontSize: 14,
+                    fontSize: 18,
                     lineHeight: "120%",
                     color: "#FFFFFF",
                   }}
@@ -321,22 +336,23 @@ export default function MobileHeroCards({
                 </Typography>
                 <Typography
                   sx={{
-                    ...barlow,
+                    ...(locale === "zh" ? { fontFamily: CJK_FONT } : barlow),
                     m: 0,
                     mt: "auto",
                     pt: "6px",
                     fontWeight: 500,
-                    fontSize: 11,
+                    fontSize: 13,
                     color: "rgba(255, 255, 255, 0.75)",
                   }}
                 >
-                  View Details ↗
+                  {slide.details ?? "View Details ↗"}
                 </Typography>
               </Box>
             </Box>
           );
         })}
       </Box>
+      <MobileProjectDetailPopup project={selected} onClose={() => setSelected(null)} />
     </Box>
   );
 }
