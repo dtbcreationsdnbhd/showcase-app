@@ -12,6 +12,7 @@ import ViewportFrame from "@/components/landing/ViewportFrame";
 import MobileLanding from "@/components/mobile/MobileLanding";
 import {
   getLandingHeroDesktopSrc,
+  getLandingHeroMobileSrc,
   getLandingHeroSrc,
   getLandingLogoSrc,
 } from "@/lib/landing-assets";
@@ -30,7 +31,7 @@ export default async function Home() {
   const projects = localizeProjects(catalog, locale);
   const logoSrc = getLandingLogoSrc();
   const heroDesktopSrc = getLandingHeroDesktopSrc();
-  const heroSrc = getLandingHeroSrc();
+  const heroSrc = getLandingHeroMobileSrc() ?? getLandingHeroSrc();
   const heroSlides = projects.map((project) => projectToHeroSlide(project, locale));
 
   return (
@@ -87,9 +88,10 @@ export default async function Home() {
       mobile={
         <MobileLanding
           heroSrc={heroSrc}
-          projects={projects}
           logoSrc={logoSrc}
           heroSlides={heroSlides}
+          projects={projects}
+          connectLinks={connectLinks}
         />
       }
     />

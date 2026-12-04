@@ -1,14 +1,13 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Image from "next/image";
-import type { HeroSlide } from "@/components/landing/HeroCarousel";
 import PillButton from "@/components/landing/PillButton";
-import MobileHeroCards from "@/components/mobile/MobileHeroCards";
+import { getLocale } from "@/lib/get-locale";
 import { goldTextSx } from "@/lib/gold-theme";
+import { CJK_FONT, heroCopy } from "@/lib/locale";
 import {
   MOBILE_DESIGN_WIDTH,
   MOBILE_HERO_HEIGHT,
-  MOBILE_NAV_HEIGHT,
   mobileAnchorId,
 } from "@/lib/landing-layout-mobile";
 
@@ -21,51 +20,40 @@ const jakarta = {
   fontFamily: 'var(--font-plus-jakarta), "Plus Jakarta Sans", sans-serif',
 } as const;
 
-/** Same curve as desktop; applied to the whole bg stack (image + wash). */
-const HERO_FADE_MASK =
-  "linear-gradient(180deg, #000 0%, #000 50%, rgba(0, 0, 0, 0.55) 76%, transparent 100%)";
-/** Extra bleed so the fade finishes past the section edge (no hard cut under CTA). */
-const HERO_BG_BLEED = 64;
+/** Short feather at the bottom edge, so the next picture can show through. */
+const HERO_TAIL = 110;
+const HERO_FADE_MASK = `linear-gradient(180deg, #000 0, #000 calc(100% - ${HERO_TAIL}px), transparent 100%)`;
 
-export default function MobileHero({
+export default async function MobileHero({
   heroSrc,
-  slides = [],
 }: {
   heroSrc: string | null;
-  slides?: readonly HeroSlide[];
 }) {
+  const locale = await getLocale();
+  const copy = heroCopy(locale);
+  const titleFont = locale === "zh" ? { fontFamily: CJK_FONT } : jakarta;
+  const bodyFont = locale === "zh" ? { fontFamily: CJK_FONT } : barlow;
+
   return (
     <Box
       component="section"
       id={mobileAnchorId("top")}
       sx={{
         position: "relative",
+        zIndex: 1,
         width: "100%",
         height: MOBILE_HERO_HEIGHT,
-        // Don't clip card glows; the bg layer below owns its own overflow.
-        overflow: "visible",
+        overflow: "hidden",
         boxSizing: "border-box",
-        // Leave the fixed navbar band clear, then centre the rest.
-        pt: `${MOBILE_NAV_HEIGHT}px`,
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
       }}
     >
-      {/* Own compositor layer + bottom bleed: `zoom` + child transforms otherwise
-          paint a hard full-width seam where the photo meets the site backdrop. */}
       <Box
         aria-hidden
         sx={{
           position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: -HERO_BG_BLEED,
+          inset: 0,
           zIndex: 0,
           pointerEvents: "none",
-          transform: "translateZ(0)",
-          backfaceVisibility: "hidden",
           maskImage: HERO_FADE_MASK,
           WebkitMaskImage: HERO_FADE_MASK,
         }}
@@ -75,7 +63,7 @@ export default function MobileHero({
             src={heroSrc}
             alt=""
             width={MOBILE_DESIGN_WIDTH}
-            height={MOBILE_HERO_HEIGHT + HERO_BG_BLEED}
+            height={MOBILE_HERO_HEIGHT}
             sizes="100vw"
             priority
             style={{
@@ -91,95 +79,117 @@ export default function MobileHero({
           sx={{
             position: "absolute",
             inset: 0,
-            background:
-              "linear-gradient(59.86deg, rgba(48, 4, 22, 0.6) 0%, rgba(48, 4, 22, 0) 55.05%)",
+            background: "rgba(30, 4, 16, 0.45)",
           }}
         />
       </Box>
 
       <Box
         sx={{
-          position: "relative",
+          position: "absolute",
+          inset: 0,
           zIndex: 10,
-          width: "100%",
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
-          gap: "16px",
-          py: "12px",
+          justifyContent: "center",
+          // Box-center sits low: the floor fades out in the tail, so the
+          // words belong in the dark space between the chandelier and the floor.
+          transform: "translateY(-78px)",
+          pointerEvents: "none",
+          "& a": { pointerEvents: "auto" },
         }}
       >
-        <MobileHeroCards slides={slides} />
-
         <Box
-          component="h1"
           sx={{
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: "3px",
-            m: 0,
-            mt: "8px",
-            px: "16px",
+            textAlign: "center",
+            gap: "32px",
+            width: "100%",
+            px: "28px",
           }}
         >
-          {[
-            ["Crafting ", "Vision", ","],
-            ["Empowering ", "Creation", ""],
-          ].map(([before, accent, after]) => (
-            <Typography
-              key={accent}
-              component="span"
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "18px",
+              width: "100%",
+            }}
+          >
+            <Box
+              component="h1"
               sx={{
-                ...jakarta,
-                fontWeight: 800,
-                fontSize: 34,
-                lineHeight: "42px",
-                letterSpacing: "-0.02em",
-                color: "#FFFFFF",
-                whiteSpace: "nowrap",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+                m: 0,
               }}
             >
-              {before}
-              <Box
-                component="span"
-                className="solutions-title-3d"
-                sx={{
-                  backgroundImage: goldTextSx.backgroundImage,
-                  backgroundClip: "text",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  color: "transparent",
-                }}
-              >
-                {accent}
-              </Box>
-              {after}
+              {copy.lines.map(({ before, accent, after }) => (
+                <Typography
+                  key={accent}
+                  component="span"
+                  sx={{
+                    ...titleFont,
+                    fontWeight: 800,
+                    fontSize: 38,
+                    lineHeight: "46px",
+                    letterSpacing: locale === "zh" ? "0.02em" : "-0.02em",
+                    color: "#FFFFFF",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {before}
+                  <Box
+                    component="span"
+                    className="solutions-title-3d"
+                    sx={{
+                      backgroundImage: goldTextSx.backgroundImage,
+                      backgroundClip: "text",
+                      WebkitBackgroundClip: "text",
+                      WebkitTextFillColor: "transparent",
+                      color: "transparent",
+                    }}
+                  >
+                    {accent}
+                  </Box>
+                  {after}
+                </Typography>
+              ))}
+            </Box>
+
+            <Typography
+              sx={{
+                ...bodyFont,
+                maxWidth: 340,
+                fontWeight: 500,
+                fontSize: locale === "zh" ? 12 : 13,
+                lineHeight: "160%",
+                letterSpacing: "0.02em",
+                textAlign: "center",
+                color: "#E6D3D9",
+                textShadow: "0 2px 12px rgba(0, 0, 0, 0.8)",
+              }}
+            >
+              {copy.body}
             </Typography>
-          ))}
+          </Box>
+
+          <PillButton
+            width={216}
+            height={44}
+            fontSize={15}
+            arrowSize={32}
+            href={`#${mobileAnchorId("contact-form")}`}
+            fontFamily={locale === "zh" ? CJK_FONT : undefined}
+          >
+            {copy.cta}
+          </PillButton>
         </Box>
-
-        <Typography
-          sx={{
-            ...barlow,
-            width: 345,
-            fontStyle: "normal",
-            fontWeight: 500,
-            fontSize: 14,
-            lineHeight: "155%",
-            letterSpacing: "0.02em",
-            textAlign: "center",
-            color: "rgba(255, 255, 255, 0.85)",
-          }}
-        >
-          Empower your business with next-gen AI-powered tools, video creation,
-          and design assets. From creative content to automated workflows, we
-          craft your vision for commercial success.
-        </Typography>
-
-        <PillButton width={253} href={`#${mobileAnchorId("contact")}`}>
-          Get a Free Consultation
-        </PillButton>
       </Box>
     </Box>
   );

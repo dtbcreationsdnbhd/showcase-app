@@ -1,10 +1,10 @@
 import type { ProjectCategory } from "@/lib/project-categories";
 import type { ShowcaseProject } from "@/lib/projects";
 
-/** Mobile menu links — SERVICES/PROJECTS jumps to the project showcase. */
+/** Mobile menu links. Services are listed in the menu itself. */
 export const NAV_LINKS = [
   { label: "HOME", hash: "#top", center: false },
-  { label: "SERVICES/PROJECTS", hash: "#projects", center: true },
+  { label: "SOLUTIONS", hash: "#solutions", center: true },
   { label: "WHY US", hash: "#why-us", center: true },
   { label: "FAQ", hash: "#faq", center: true },
 ] as const;

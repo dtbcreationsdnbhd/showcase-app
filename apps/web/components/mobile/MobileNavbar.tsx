@@ -4,12 +4,16 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Image from "next/image";
 import { useCallback, useState } from "react";
+import { usePathname } from "next/navigation";
+import LanguageSwitch from "@/components/landing/LanguageSwitch";
 import MobileMenu from "@/components/mobile/MobileMenu";
+import { type Locale } from "@/lib/locale";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import {
   MOBILE_NAV_HEIGHT,
   mobileAnchorId,
 } from "@/lib/landing-layout-mobile";
+import type { ShowcaseProject } from "@/lib/projects";
 
 const headerFont = {
   fontFamily:
@@ -37,7 +41,7 @@ function MenuIcon({ open }: { open: boolean }) {
       component="svg"
       viewBox="0 0 18 18"
       aria-hidden
-      sx={{ width: 18, height: 18, display: "block", overflow: "visible" }}
+      sx={{ width: 15, height: 15, display: "block", overflow: "visible" }}
     >
       <path
         d="M2 5h14"
@@ -68,12 +72,16 @@ function MenuIcon({ open }: { open: boolean }) {
 export default function MobileNavbar({
   hrefPrefix = "",
   logoSrc = null,
+  projects = [],
 }: {
   hrefPrefix?: string;
   logoSrc?: string | null;
+  projects?: readonly ShowcaseProject[];
 }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
+  const pathname = usePathname();
+  const locale: Locale = pathname === "/zh" || pathname.startsWith("/zh/") ? "zh" : "en";
 
   return (
     <>
@@ -85,31 +93,41 @@ export default function MobileNavbar({
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          height: MOBILE_NAV_HEIGHT,
-          pl: "47px",
-          pr: "34px",
+          height: open ? 0 : MOBILE_NAV_HEIGHT,
+          overflow: open ? "hidden" : "visible",
+          pointerEvents: open ? "none" : "auto",
+          pl: "22px",
+          pr: "16px",
           boxSizing: "border-box",
           ...headerFont,
         }}
       >
-        <Box
-          aria-hidden
-          sx={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 140,
-            pointerEvents: "none",
-            background:
-              "linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 100%)",
-          }}
-        />
+        {open ? null : (
+          <Box
+            aria-hidden
+            sx={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 140,
+              pointerEvents: "none",
+              background:
+                "linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 100%)",
+            }}
+          />
+        )}
         <Box
           component="a"
           href={`${hrefPrefix}#${mobileAnchorId("top")}`}
           onClick={close}
-          sx={{ position: "relative", zIndex: 1, textDecoration: "none", cursor: "pointer" }}
+          sx={{
+            position: "relative",
+            zIndex: 1,
+            textDecoration: "none",
+            cursor: "pointer",
+            visibility: open ? "hidden" : "visible",
+          }}
         >
           {logoSrc ? (
             <Image
@@ -118,7 +136,7 @@ export default function MobileNavbar({
               width={415}
               height={225}
               priority
-              style={{ height: 48, width: "auto" }}
+              style={{ height: 40, width: "auto" }}
             />
           ) : (
             <Typography
@@ -138,31 +156,48 @@ export default function MobileNavbar({
         </Box>
 
         <Box
-          component="button"
-          type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          onClick={() => setOpen((prev) => !prev)}
           sx={{
+            ml: "auto",
             display: "flex",
-            justifyContent: "center",
             alignItems: "center",
-            width: 44,
-            height: 44,
-            p: 0,
-            border: "1px solid rgba(255, 214, 128, 0.7)",
-            borderRadius: "12px",
-            background: "rgba(255, 255, 255, 0.12)",
-            boxShadow: "0 0 14px rgba(255, 184, 72, 0.3)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            cursor: "pointer",
-            flexShrink: 0,
+            gap: "14px",
             position: "relative",
             zIndex: 1,
           }}
         >
-          <MenuIcon open={open} />
+          <Box sx={{ visibility: open ? "hidden" : "visible", pointerEvents: open ? "none" : "auto" }}>
+            <LanguageSwitch
+              locale={locale}
+              pathname={pathname}
+              fontFamily={headerFont.fontFamily}
+              fontSize={14}
+            />
+          </Box>
+          <Box
+            component="button"
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((prev) => !prev)}
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              width: 36,
+              height: 36,
+              p: 0,
+              border: "1px solid rgba(255, 214, 128, 0.7)",
+              borderRadius: "10px",
+              background: "rgba(255, 255, 255, 0.12)",
+              boxShadow: "0 0 14px rgba(255, 184, 72, 0.3)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
+          >
+            <MenuIcon open={open} />
+          </Box>
         </Box>
       </Box>
 
@@ -171,6 +206,7 @@ export default function MobileNavbar({
         onClose={close}
         hrefPrefix={hrefPrefix}
         logoSrc={logoSrc}
+        projects={projects}
       />
     </>
   );

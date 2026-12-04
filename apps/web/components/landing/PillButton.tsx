@@ -9,7 +9,10 @@ export default function PillButton({
   height = 52,
   fontSize = 18,
   fontFamily,
+  arrowSize = 40,
   arrowUpRight = false,
+  target,
+  rel,
 }: {
   children: ReactNode;
   href?: string;
@@ -17,12 +20,17 @@ export default function PillButton({
   height?: number;
   fontSize?: number;
   fontFamily?: string;
+  arrowSize?: number;
   arrowUpRight?: boolean;
+  target?: string;
+  rel?: string;
 }) {
   return (
     <Box
       component="a"
       href={href}
+      target={target}
+      rel={rel}
       className="hover-grow"
       sx={{
         boxSizing: "border-box",
@@ -47,7 +55,7 @@ export default function PillButton({
           flexDirection: "row",
           alignItems: "center",
           gap: "12px",
-          height: 40,
+          height: arrowSize,
         }}
       >
         <Box
@@ -72,9 +80,8 @@ export default function PillButton({
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            p: "12px",
-            width: 40,
-            height: 40,
+            width: arrowSize,
+            height: arrowSize,
             boxSizing: "border-box",
             background: GOLD_INK,
             borderRadius: "99px",
@@ -85,8 +92,8 @@ export default function PillButton({
             component="svg"
             viewBox="0 0 16 16"
             sx={{
-              width: 16,
-              height: 16,
+              width: Math.round(arrowSize * 0.4),
+              height: Math.round(arrowSize * 0.4),
               display: "block",
               transform: arrowUpRight ? "rotate(-45deg)" : "none",
             }}

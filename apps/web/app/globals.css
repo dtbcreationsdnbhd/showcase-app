@@ -45,54 +45,15 @@ body {
   background: transparent;
 }
 
-/* A fixed layer instead of `background-attachment: fixed`, which iOS ignores and the scaled stage breaks. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--site-bg);
-}
-
+/* The old full-page photo stays off, same as desktop. Each section paints its own picture. */
+body::before,
 body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--site-sparkle);
-  mix-blend-mode: screen;
-  animation: site-sparkle-breathe 6s ease-in-out infinite alternate;
+  content: none;
 }
 
-@keyframes site-sparkle-breathe {
-  0% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::after {
-    animation: none;
-    opacity: 0.8;
-  }
-}
-
-@media (min-width: 768px) {
-  body::before,
-  body::after {
-    display: none;
-  }
-}
-
-/* For layers that must stay opaque (stacked mobile pages) yet read as the same backdrop. */
+/* Opaque field for sticky mobile pages. The photo backdrop is gone. */
 .site-bg-surface {
-  background: var(--site-bg);
-  background-attachment: fixed;
+  background: var(--background);
 }
 
 body {

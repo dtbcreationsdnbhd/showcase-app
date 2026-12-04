@@ -33,9 +33,10 @@ export function getLandingHeroDesktopSrc(): string | null {
   );
 }
 
-/** Drop `hero-mobile.png` (or `.jpg` / `.webp`) into `apps/web/public/landing/`. */
+/** Portrait crop of the desktop stage. Falls back to a dropped-in `hero-mobile` file. */
 export function getLandingHeroMobileSrc(): string | null {
   return (
+    publicUrl("landing/hero-mobile-stage.jpg") ??
     publicUrl("landing/hero-mobile.png") ??
     publicUrl("landing/hero-mobile.jpg") ??
     publicUrl("landing/hero-mobile.webp")
