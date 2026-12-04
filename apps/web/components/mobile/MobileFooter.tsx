@@ -211,7 +211,7 @@ export default function MobileFooter() {
                 color: "transparent",
               }}
             >
-              {letter === " " ? "\u00A0" : letter}
+              {letter}
             </Box>
           </Box>
         ))}
