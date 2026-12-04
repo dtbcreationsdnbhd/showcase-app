@@ -15,7 +15,7 @@ import {
 } from "@/lib/landing-layout";
 import { FORCE_DESKTOP_STAGE, MOBILE_ONLY } from "@/lib/landing-layout-mobile";
 import { getLocale } from "@/lib/get-locale";
-import { listProjects, localizeProjects } from "@/lib/projects";
+import { listProjects, localizeProjects, showsWebsiteCard } from "@/lib/projects";
 
 const NAV_HEIGHT = 102;
 const PAD_TOP = figmaPx(12);
@@ -34,7 +34,7 @@ export default async function ProjectsPage() {
     PAD_TOP +
     TITLE_HEIGHT +
     TITLE_GAP +
-    projectsGridHeight(projects.length, PROJECTS_PAGE_COLUMNS) +
+    projectsGridHeight(projects.filter(showsWebsiteCard).length, PROJECTS_PAGE_COLUMNS) +
     PAD_BOTTOM;
 
   return (

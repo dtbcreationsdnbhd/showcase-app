@@ -51,6 +51,10 @@ export type ShowcaseProject = {
   landingUrl: string;
   buttonUrl: string;
   menuKey: string;
+  menuDesc: string;
+  menuDescZh: string;
+  menuIcon: string;
+  showCard: boolean;
   challenge: string;
   solution: string;
   mainImageUrl: string;
@@ -89,6 +93,10 @@ type ProjectRow = {
   landing_url?: string | null;
   button_url?: string | null;
   menu_key?: string | null;
+  menu_desc?: string | null;
+  menu_desc_zh?: string | null;
+  menu_icon?: string | null;
+  show_card?: boolean | null;
   challenge: string;
   solution: string;
   main_image_url: string;
@@ -105,6 +113,8 @@ const SHEET_COLUMNS =
 
 const ZH_COLUMNS =
   "name_zh, subtitle_zh, why_it_zh, how_we_help_zh, cta_text_zh, footer_text_zh, landing_url";
+
+const MENU_COLUMNS = "menu_desc, menu_desc_zh, menu_icon";
 
 export function projectTable(): ProjectTable {
   const name = process.env.NEXT_PUBLIC_PROJECT_TABLE;
@@ -140,10 +150,24 @@ export async function listProjects({
   }
 
   const supabase = await createClient();
-  const withMenu = await supabase
+  const withCard = await supabase
     .from(table)
-    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key`)
+    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}, show_card`)
     .order("created_at", { ascending: false });
+  const withMenuCopy = withCard.error?.message.includes("show_card")
+    ? await supabase
+        .from(table)
+        .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}`)
+        .order("created_at", { ascending: false })
+    : withCard;
+  const withMenu =
+    withMenuCopy.error?.message.includes("menu_desc") ||
+    withMenuCopy.error?.message.includes("menu_icon")
+      ? await supabase
+          .from(table)
+          .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key`)
+          .order("created_at", { ascending: false })
+      : withMenuCopy;
   const withButton = withMenu.error?.message.includes("menu_key")
     ? await supabase
         .from(table)
@@ -235,11 +259,27 @@ export async function getProject(
   }
 
   const supabase = await createClient();
-  const withMenu = await supabase
+  const withCard = await supabase
     .from(table)
-    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key`)
+    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}, show_card`)
     .eq("id", id)
     .maybeSingle();
+  const withMenuCopy = withCard.error?.message.includes("show_card")
+    ? await supabase
+        .from(table)
+        .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}`)
+        .eq("id", id)
+        .maybeSingle()
+    : withCard;
+  const withMenu =
+    withMenuCopy.error?.message.includes("menu_desc") ||
+    withMenuCopy.error?.message.includes("menu_icon")
+      ? await supabase
+          .from(table)
+          .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key`)
+          .eq("id", id)
+          .maybeSingle()
+      : withMenuCopy;
   const withButton = withMenu.error?.message.includes("menu_key")
     ? await supabase
         .from(table)
@@ -309,6 +349,10 @@ function toProject(row: ProjectRow): ShowcaseProject {
     landingUrl: row.landing_url ?? "",
     buttonUrl: row.button_url ?? "",
     menuKey: row.menu_key ?? "",
+    menuDesc: row.menu_desc ?? "",
+    menuDescZh: row.menu_desc_zh ?? "",
+    menuIcon: row.menu_icon ?? "",
+    showCard: row.show_card ?? true,
     challenge: row.challenge,
     solution: row.solution,
     mainImageUrl: row.main_image_url,
@@ -326,6 +370,8 @@ function projectSearchText(row: ShowcaseProject) {
     row.tags.join(" "),
     row.subtitle,
     row.subtitleZh,
+    row.menuDesc,
+    row.menuDescZh,
     row.features.map((feature) => `${feature.label} ${feature.labelZh ?? ""}`).join(" "),
     row.whyIt,
     row.whyItZh,

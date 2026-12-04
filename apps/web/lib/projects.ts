@@ -35,6 +35,13 @@ export type ShowcaseProject = {
   buttonUrl: string;
   /** Navbar item that opens this project. Empty until the back office saves one. */
   menuKey: string;
+  /** Line under the project name in the navbar menu. */
+  menuDesc: string;
+  menuDescZh: string;
+  /** Icon id from MENU_ICONS. Empty until the back office picks one. */
+  menuIcon: string;
+  /** Website card. Off hides the home and projects cards. */
+  showCard: boolean;
   challenge: string;
   solution: string;
   mainImageUrl: string;
@@ -62,6 +69,10 @@ type ProjectRow = {
   landing_url?: string | null;
   button_url?: string | null;
   menu_key?: string | null;
+  menu_desc?: string | null;
+  menu_desc_zh?: string | null;
+  menu_icon?: string | null;
+  show_card?: boolean | null;
   challenge: string;
   solution: string;
   main_image_url: string;
@@ -78,6 +89,10 @@ function projectTable(): ProjectTable {
   throw new Error(
     "NEXT_PUBLIC_PROJECT_TABLE must be staging_projects or production_projects.",
   );
+}
+
+export function showsWebsiteCard(project: { showCard: boolean }) {
+  return project.showCard;
 }
 
 export function projectTagLine(tags: readonly string[]) {
@@ -234,10 +249,25 @@ export async function listProjects(): Promise<ShowcaseProject[]> {
   const zhColumns =
     "name_zh, subtitle_zh, why_it_zh, how_we_help_zh, cta_text_zh, footer_text_zh, landing_url";
   const table = projectTable();
-  const withMenu = await supabase
+  const menuColumns = "menu_desc, menu_desc_zh, menu_icon";
+  const withCard = await supabase
     .from(table)
-    .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url, menu_key`)
+    .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url, menu_key, ${menuColumns}, show_card`)
     .order("created_at", { ascending: true });
+  const withMenuCopy = withCard.error?.message.includes("show_card")
+    ? await supabase
+        .from(table)
+        .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url, menu_key, ${menuColumns}`)
+        .order("created_at", { ascending: true })
+    : withCard;
+  const withMenu =
+    withMenuCopy.error?.message.includes("menu_desc") ||
+    withMenuCopy.error?.message.includes("menu_icon")
+      ? await supabase
+          .from(table)
+          .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url, menu_key`)
+          .order("created_at", { ascending: true })
+      : withMenuCopy;
   const withButton = withMenu.error?.message.includes("menu_key")
     ? await supabase
         .from(table)
@@ -291,6 +321,10 @@ export async function listProjects(): Promise<ShowcaseProject[]> {
     landingUrl: row.landing_url ?? "",
     buttonUrl: row.button_url ?? "",
     menuKey: row.menu_key ?? "",
+    menuDesc: row.menu_desc ?? "",
+    menuDescZh: row.menu_desc_zh ?? "",
+    menuIcon: row.menu_icon ?? "",
+    showCard: row.show_card ?? true,
     challenge: row.challenge,
     solution: row.solution,
     mainImageUrl: row.main_image_url,

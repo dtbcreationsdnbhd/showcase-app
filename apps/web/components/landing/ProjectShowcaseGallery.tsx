@@ -12,7 +12,7 @@ import {
   figmaPx,
 } from "@/lib/landing-layout";
 import { viewProjectLabel } from "@/lib/locale";
-import { projectTagLine, type ShowcaseProject } from "@/lib/projects";
+import { projectTagLine, showsWebsiteCard, type ShowcaseProject } from "@/lib/projects";
 
 const CARD_W = SHOWCASE_CARD_W;
 const CARD_H = SHOWCASE_CARD_H;
@@ -29,11 +29,12 @@ export default function ProjectShowcaseGallery({
   const cursorLabel = viewProjectLabel(
     pathname === "/zh" || pathname.startsWith("/zh/") ? "zh" : "en",
   );
+  const listed = projects.filter(showsWebsiteCard);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const close = useCallback(() => setSelectedId(null), []);
-  const selected = projects.find((project) => project.id === selectedId) ?? null;
-  const columns = Math.min(maxColumns, projects.length);
-  const rows = Math.ceil(projects.length / maxColumns);
+  const selected = listed.find((project) => project.id === selectedId) ?? null;
+  const columns = Math.min(maxColumns, listed.length);
+  const rows = Math.ceil(listed.length / maxColumns);
   const rowWidth = CARD_W * columns + CARD_GAP * Math.max(columns - 1, 0);
   const gridHeight = rows * CARD_H + CARD_GAP * Math.max(rows - 1, 0);
 
@@ -54,7 +55,7 @@ export default function ProjectShowcaseGallery({
           flexShrink: 0,
         }}
       >
-        {projects.map((project) => (
+        {listed.map((project) => (
           <ProjectCard
             key={project.id}
             title={project.name}

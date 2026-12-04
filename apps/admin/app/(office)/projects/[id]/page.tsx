@@ -9,6 +9,8 @@ import DetailMediaRail from "@/components/office/DetailMediaRail";
 import EditProjectButton from "@/components/office/EditProjectButton";
 import ProjectPreview from "@/components/office/ProjectPreview";
 import FeatureMark from "@/components/office/FeatureMark";
+import MenuMark from "@/components/office/MenuMark";
+import { isMenuIcon, MENU_ICON_LABELS } from "@/lib/menu-icons";
 import { projectCategoryLabel } from "@/lib/project-categories";
 import { isVideoUrl } from "@/lib/project-media";
 import { FEATURE_ICON_LABELS } from "@/lib/project-sheet";
@@ -49,54 +51,9 @@ export default async function ProjectDetailPage({
               </Box>
             </Link>
             <Box sx={{ minWidth: 0 }}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
-                    {project?.name ?? "Project"}
-                  </Typography>
-                  {project?.nameZh ? (
-                    <Typography sx={{ fontSize: 14, lineHeight: 1.4, color: "text.secondary" }}>
-                      {project.nameZh}
-                    </Typography>
-                  ) : null}
-                </Box>
-                {project ? (
-                  <Box
-                    component="span"
-                    sx={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      height: 26,
-                      px: 1.25,
-                      borderRadius: "999px",
-                      bgcolor: "#F4F1FB",
-                      color: "#6A52F0",
-                      fontSize: 12,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {project.category ? projectCategoryLabel(project.category) : "No category"}
-                  </Box>
-                ) : null}
-              </Box>
-              {project ? (
-                <Typography
-                  sx={{
-                    mt: 0.75,
-                    maxWidth: 640,
-                    fontSize: 15,
-                    lineHeight: 1.5,
-                    color: project.subtitle ? "text.secondary" : "text.disabled",
-                  }}
-                >
-                  {project.subtitle || "No subtitle"}
-                  {project.subtitleZh ? (
-                    <Box component="span" sx={{ display: "block" }}>
-                      {project.subtitleZh}
-                    </Box>
-                  ) : null}
-                </Typography>
-              ) : null}
+              <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
+                {project?.name ?? "Project"}
+              </Typography>
             </Box>
           </Box>
           {project ? (
@@ -133,138 +90,153 @@ function ProjectSheet({ project }: { project: ShowcaseProject }) {
   }));
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-        <Box>
-          <Eyebrow>Main</Eyebrow>
-          {project.mainImageUrl ? (
-            <PhotoCard url={project.mainImageUrl} label="Main" />
-          ) : (
-            <Muted>No main photo yet</Muted>
-          )}
-        </Box>
-        <Box>
-          <Eyebrow>Detail</Eyebrow>
-          {details.length === 0 ? (
-            <Muted>No detail photos yet</Muted>
-          ) : (
-            <DetailMediaRail items={details} />
-          )}
-        </Box>
-      </Box>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <Section title="Navbar" hint="Where this project sits in the navbar menu.">
+        <EqualRow columns={3}>
+          <InfoCell label="Category">
+            <Body>{project.category ? projectCategoryLabel(project.category) : "No category"}</Body>
+          </InfoCell>
+          <InfoCell label="Menu icon">
+            {isMenuIcon(project.menuIcon) ? (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <MenuMark name={project.menuIcon} />
+                <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>
+                  {MENU_ICON_LABELS[project.menuIcon]}
+                </Typography>
+              </Box>
+            ) : (
+              <Muted>No menu icon</Muted>
+            )}
+          </InfoCell>
+          <InfoCell label="Menu description">
+            {project.menuDesc ? <Body>{project.menuDesc}</Body> : <Muted>No menu description</Muted>}
+            <ZhLine>{project.menuDescZh}</ZhLine>
+          </InfoCell>
+        </EqualRow>
+      </Section>
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <Panel>
-          <Eyebrow>Key features</Eyebrow>
-          {project.features.length === 0 ? (
-            <Muted>No key features yet</Muted>
-          ) : (
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                gap: 1.25,
-              }}
-            >
-              {project.features.map((feature, index) => (
+      <Section title="Product name" hint="The title and the line under it in the popup.">
+        <EqualRow columns={2}>
+          <InfoCell label="Project name">
+            <Body>{project.name}</Body>
+            <ZhLine>{project.nameZh}</ZhLine>
+          </InfoCell>
+          <InfoCell label="Subtitle">
+            {project.subtitle ? <Body>{project.subtitle}</Body> : <Muted>No subtitle</Muted>}
+            <ZhLine>{project.subtitleZh}</ZhLine>
+          </InfoCell>
+        </EqualRow>
+      </Section>
+
+      <Section title="Key features" hint="Up to 6. Chinese name is optional.">
+        {project.features.length === 0 ? (
+          <Muted>No key features yet</Muted>
+        ) : (
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+              gap: 1.25,
+            }}
+          >
+            {project.features.map((feature, index) => (
+              <Box
+                key={`${feature.icon}-${index}`}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.25,
+                  minWidth: 0,
+                  px: 1.25,
+                  py: 1,
+                  borderRadius: "8px",
+                  bgcolor: "#fff",
+                }}
+              >
                 <Box
-                  key={`${feature.icon}-${index}`}
                   sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1.25,
-                    minWidth: 0,
-                    px: 1.25,
-                    py: 1,
+                    display: "grid",
+                    placeItems: "center",
+                    width: 36,
+                    height: 36,
+                    flexShrink: 0,
                     borderRadius: "8px",
                     bgcolor: "#F7F5FC",
                   }}
                 >
-                  <Box
-                    sx={{
-                      display: "grid",
-                      placeItems: "center",
-                      width: 36,
-                      height: 36,
-                      flexShrink: 0,
-                      borderRadius: "8px",
-                      bgcolor: "#fff",
-                    }}
-                  >
-                    <FeatureMark name={feature.icon} color="#6A52F0" />
-                  </Box>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>
-                      {feature.label}
-                      {feature.labelZh ? (
-                        <Box component="span" sx={{ display: "block", fontWeight: 500, color: "text.secondary" }}>
-                          {feature.labelZh}
-                        </Box>
-                      ) : null}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {FEATURE_ICON_LABELS[feature.icon]}
-                    </Typography>
-                  </Box>
+                  <FeatureMark name={feature.icon} color="#6A52F0" />
                 </Box>
-              ))}
-            </Box>
-          )}
-        </Panel>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>
+                    {feature.label}
+                    {feature.labelZh ? (
+                      <Box component="span" sx={{ display: "block", fontWeight: 500, color: "text.secondary" }}>
+                        {feature.labelZh}
+                      </Box>
+                    ) : null}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {FEATURE_ICON_LABELS[feature.icon]}
+                  </Typography>
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        )}
+      </Section>
 
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", lg: "1fr 1fr" },
-            gap: 2,
-          }}
-        >
-          <Panel>
-            <Eyebrow>Why you need it</Eyebrow>
+      <Section title="Why you need it" hint="The two text blocks in the middle of the popup.">
+        <EqualRow columns={2}>
+          <InfoCell label="Why you need it">
             <Body>{project.whyIt}</Body>
             <ZhLine>{project.whyItZh}</ZhLine>
-          </Panel>
-          <Panel>
-            <Eyebrow>How we help</Eyebrow>
+          </InfoCell>
+          <InfoCell label="How we help">
             <Body>{project.howWeHelp}</Body>
             <ZhLine>{project.howWeHelpZh}</ZhLine>
-          </Panel>
-        </Box>
+          </InfoCell>
+        </EqualRow>
+      </Section>
 
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", lg: "1fr 1fr" },
-            gap: 2,
-          }}
-        >
-          <Panel>
-            <Eyebrow>Button text</Eyebrow>
+      <Section title="Visit site" hint="Optional. Shown as Visit Site. The text is this link.">
+        <InfoCell label="Landing page">
+          {project.landingUrl ? <Body>{project.landingUrl}</Body> : <Muted>No landing page</Muted>}
+        </InfoCell>
+      </Section>
+
+      <Section title="Button" hint="The gold button. Leave the link empty and it opens Telegram.">
+        <EqualRow columns={3}>
+          <InfoCell label="Button text">
             <Body>{project.ctaText}</Body>
             <ZhLine>{project.ctaTextZh}</ZhLine>
-            <Eyebrow>Button link</Eyebrow>
-            {project.buttonUrl ? (
-              <Body>{project.buttonUrl}</Body>
-            ) : (
-              <Muted>Opens Telegram</Muted>
-            )}
-          </Panel>
-          <Panel>
-            <Eyebrow>Line under the button</Eyebrow>
+          </InfoCell>
+          <InfoCell label="Button link">
+            {project.buttonUrl ? <Body>{project.buttonUrl}</Body> : <Muted>Opens Telegram</Muted>}
+          </InfoCell>
+          <InfoCell label="Line under the button">
             <Body>{project.footerText}</Body>
             <ZhLine>{project.footerTextZh}</ZhLine>
-          </Panel>
-        </Box>
+          </InfoCell>
+        </EqualRow>
+      </Section>
 
-        <Panel>
-          <Eyebrow>Landing page</Eyebrow>
-          {project.landingUrl ? (
-            <Body>{project.landingUrl}</Body>
-          ) : (
-            <Muted>No landing page</Muted>
-          )}
-        </Panel>
-      </Box>
+      <Section title="Media" hint="The website card, the main image, and the gallery under it.">
+        <InfoCell label="Website card">
+          <Body>{project.showCard ? "Shown" : "Hidden"}</Body>
+        </InfoCell>
+        <EqualRow columns={2}>
+          <InfoCell label="Main">
+            {project.mainImageUrl ? (
+              <PhotoCard url={project.mainImageUrl} label="Main" />
+            ) : (
+              <Muted>No main photo yet</Muted>
+            )}
+          </InfoCell>
+          <InfoCell label="Detail">
+            {details.length === 0 ? <Muted>No detail photos yet</Muted> : <DetailMediaRail items={details} />}
+          </InfoCell>
+        </EqualRow>
+      </Section>
 
       <ProjectPreview id={project.id} name={project.name} />
     </Box>
@@ -312,13 +284,48 @@ function PhotoCard({ url, label }: { url: string; label: string }) {
   );
 }
 
-function Panel({ children }: { children: ReactNode }) {
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
     <Box
       sx={{
-        border: "1px solid #E6E1F2",
-        borderRadius: "8px",
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
         p: 2,
+        border: "1px solid #E7E2F0",
+        borderRadius: "8px",
+        bgcolor: "#F7F5FC",
+      }}
+    >
+      <Box>
+        <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>{title}</Typography>
+        {hint ? (
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+            {hint}
+          </Typography>
+        ) : null}
+      </Box>
+      {children}
+    </Box>
+  );
+}
+
+function EqualRow({ columns, children }: { columns: 2 | 3; children: ReactNode }) {
+  return (
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", md: `repeat(${columns}, minmax(0, 1fr))` },
+        gap: 1.25,
+        alignItems: "stretch",
       }}
     >
       {children}
@@ -326,22 +333,31 @@ function Panel({ children }: { children: ReactNode }) {
   );
 }
 
-function Eyebrow({ children }: { children: string }) {
+function InfoCell({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <Typography
-      component="h2"
+    <Box
       sx={{
-        m: 0,
-        mb: 1.5,
-        fontSize: 12,
-        fontWeight: 700,
-        letterSpacing: "0.08em",
-        textTransform: "uppercase",
-        color: "#7B61FF",
+        minWidth: 0,
+        px: 1.5,
+        py: 1.25,
+        borderRadius: "8px",
+        bgcolor: "#fff",
       }}
     >
+      <Typography
+        sx={{
+          mb: 0.75,
+          fontSize: 11,
+          fontWeight: 700,
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
+          color: "#7B61FF",
+        }}
+      >
+        {label}
+      </Typography>
       {children}
-    </Typography>
+    </Box>
   );
 }
 

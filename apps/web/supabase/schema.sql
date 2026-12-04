@@ -128,6 +128,59 @@
   alter table public.staging_projects add column if not exists menu_key text not null default '';
   alter table public.production_projects add column if not exists menu_key text not null default '';
 
+  -- Line and icon shown for this project inside its category column.
+  alter table public.staging_projects add column if not exists menu_desc text not null default '';
+  alter table public.production_projects add column if not exists menu_desc text not null default '';
+  alter table public.staging_projects add column if not exists menu_desc_zh text not null default '';
+  alter table public.production_projects add column if not exists menu_desc_zh text not null default '';
+  alter table public.staging_projects add column if not exists menu_icon text not null default '';
+  alter table public.production_projects add column if not exists menu_icon text not null default '';
+
+  -- Website card. On requires a main image or video; off hides the card.
+  alter table public.staging_projects add column if not exists show_card boolean not null default true;
+  alter table public.production_projects add column if not exists show_card boolean not null default true;
+
+  -- Copy the old hardcoded menu copy onto projects already linked by menu_key.
+  update public.staging_projects as project
+  set
+    menu_desc = copy.menu_desc,
+    menu_desc_zh = copy.menu_desc_zh,
+    menu_icon = copy.menu_icon
+  from (
+    values
+      ('teleflies', 'Telegram marketing automation', '营销自动化', 'send'),
+      ('seo', 'SEO audits and keyword insights', '网站分析与关键词洞察', 'search'),
+      ('ai-video', 'Brand videos generated with AI', '运用 AI 技术制作品牌宣传视频', 'video'),
+      ('ai-ip-video', 'Bring your characters and IP to life', '让您的品牌角色与原创 IP 生动呈现', 'character'),
+      ('ai-drama', 'AI-produced short drama series', '运用 AI 技术制作系列短剧', 'drama'),
+      ('ai-mv', 'Music videos powered by AI', '运用 AI 技术制作音乐视频', 'music'),
+      ('movie-site', 'Streaming platform with ad monetization', '支持广告变现的在线影视播放平台', 'screen'),
+      ('porn-site', 'Adult content platform with ad monetization', '支持广告变现的成人平台', 'adult')
+  ) as copy(menu_key, menu_desc, menu_desc_zh, menu_icon)
+  where project.menu_key = copy.menu_key
+    and project.menu_desc = ''
+    and project.menu_icon = '';
+
+  update public.production_projects as project
+  set
+    menu_desc = copy.menu_desc,
+    menu_desc_zh = copy.menu_desc_zh,
+    menu_icon = copy.menu_icon
+  from (
+    values
+      ('teleflies', 'Telegram marketing automation', '营销自动化', 'send'),
+      ('seo', 'SEO audits and keyword insights', '网站分析与关键词洞察', 'search'),
+      ('ai-video', 'Brand videos generated with AI', '运用 AI 技术制作品牌宣传视频', 'video'),
+      ('ai-ip-video', 'Bring your characters and IP to life', '让您的品牌角色与原创 IP 生动呈现', 'character'),
+      ('ai-drama', 'AI-produced short drama series', '运用 AI 技术制作系列短剧', 'drama'),
+      ('ai-mv', 'Music videos powered by AI', '运用 AI 技术制作音乐视频', 'music'),
+      ('movie-site', 'Streaming platform with ad monetization', '支持广告变现的在线影视播放平台', 'screen'),
+      ('porn-site', 'Adult content platform with ad monetization', '支持广告变现的成人平台', 'adult')
+  ) as copy(menu_key, menu_desc, menu_desc_zh, menu_icon)
+  where project.menu_key = copy.menu_key
+    and project.menu_desc = ''
+    and project.menu_icon = '';
+
   create or replace function public.touch_project_updated_at()
   returns trigger
   language plpgsql

@@ -6,7 +6,7 @@ export const PROJECT_CATEGORIES = [
   },
   {
     value: "service",
-    label: "Service",
+    label: "SEO Services",
   },
   {
     value: "website_designs",

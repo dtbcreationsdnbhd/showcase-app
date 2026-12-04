@@ -6,7 +6,9 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import MenuItem from "@mui/material/MenuItem";
+import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useEffect, useId, useRef, useState, useTransition, type DragEvent, type FormEvent, type ReactNode } from "react";
@@ -14,7 +16,8 @@ import { useEffect, useId, useRef, useState, useTransition, type DragEvent, type
 import { createShowcaseProject, updateShowcaseProject } from "@/app/(office)/projects/actions";
 import NoticeSnackbar, { type AuthNotice } from "@/components/NoticeSnackbar";
 import FeatureMark from "@/components/office/FeatureMark";
-import { NAV_MENU_ITEMS, suggestMenuKey } from "@/lib/nav-menu";
+import MenuMark from "@/components/office/MenuMark";
+import { isMenuIcon, MENU_ICON_LABELS, MENU_ICONS } from "@/lib/menu-icons";
 import { PROJECT_CATEGORIES } from "@/lib/project-categories";
 import {
   FEATURE_ICON_LABELS,
@@ -182,6 +185,7 @@ function ProjectFormFields({
       ? project.features
       : [{ label: "", icon: "search" }],
   );
+  const [showCard, setShowCard] = useState(project?.showCard ?? true);
   const draftId = useRef(crypto.randomUUID());
   const submitLabel = mode === "edit" ? "Save" : "Create";
 
@@ -199,6 +203,20 @@ function ProjectFormFields({
       ),
     );
     data.set("id", project?.id ?? draftId.current);
+
+    const showCard = data.get("showCard") === "1";
+    const mainFiles = data.getAll("mainImage").filter(
+      (value): value is File => value instanceof File && value.size > 0,
+    );
+    const keptMain = String(data.get("keptMainImage") ?? "").trim();
+    if (showCard && mainFiles.length === 0 && !keptMain) {
+      onNotice({
+        id: crypto.randomUUID(),
+        message: "Upload a main image or video to show the card.",
+        tone: "error",
+      });
+      return;
+    }
 
     const files = [...data.getAll("mainImage"), ...data.getAll("detailImages")].filter(
       (value): value is File => value instanceof File && value.size > 0,
@@ -236,249 +254,305 @@ function ProjectFormFields({
           overflowY: "auto",
         }}
       >
-        <LanguagePair
-          english={
-            <TextField
-              name="name"
-              label="Project name"
-              required
-              fullWidth
-              size="small"
-              disabled={pending}
-              defaultValue={project?.name ?? ""}
-              sx={fieldSx}
-            />
-          }
-          chinese={
-            <TextField
-              name="nameZh"
-              label="项目名"
-              fullWidth
-              size="small"
-              disabled={pending}
-              defaultValue={project?.nameZh ?? ""}
-              sx={zhFieldSx}
-            />
-          }
-        />
-        <LanguagePair
-          english={
-            <TextField
-              name="subtitle"
-              label="Subtitle"
-              required
-              fullWidth
-              size="small"
-              disabled={pending}
-              defaultValue={project?.subtitle ?? ""}
-              sx={fieldSx}
-            />
-          }
-          chinese={
-            <TextField
-              name="subtitleZh"
-              label="副标题"
-              fullWidth
-              size="small"
-              disabled={pending}
-              defaultValue={project?.subtitleZh ?? ""}
-              sx={zhFieldSx}
-            />
-          }
-        />
-        <Typography variant="caption" color="text.secondary" sx={{ mt: -1 }}>
-          Subtitle is the line under the project name in the popup.
-        </Typography>
-        <TextField
-          name="category"
-          label="Category"
-          select
-          required
-          fullWidth
-          size="small"
-          disabled={pending}
-          defaultValue={project?.category ?? ""}
-          sx={fieldSx}
-        >
-          <MenuItem value="" disabled>
-            Select a category
-          </MenuItem>
-          {PROJECT_CATEGORIES.map((item) => (
-            <MenuItem key={item.value} value={item.value}>
-              {item.label}
+        <FormSection title="Navbar" hint="Where this project sits in the navbar menu.">
+          <TextField
+            name="category"
+            label="Category"
+            select
+            required
+            fullWidth
+            size="small"
+            disabled={pending}
+            defaultValue={project?.category ?? ""}
+            helperText="The column this project is listed under."
+            sx={fieldSx}
+          >
+            <MenuItem value="" disabled>
+              Select a category
             </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          name="menuKey"
-          label="Navbar item"
-          select
-          fullWidth
-          size="small"
-          disabled={pending}
-          defaultValue={suggestMenuKey(project)}
-          helperText="The menu opens this project from this item. Renaming the project does not change it."
-          sx={fieldSx}
-        >
-          <MenuItem value="">Not in the menu</MenuItem>
-          {NAV_MENU_ITEMS.map((item) => (
-            <MenuItem key={item.id} value={item.id}>
-              {item.label}
+            {PROJECT_CATEGORIES.map((item) => (
+              <MenuItem key={item.value} value={item.value}>
+                {item.label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <LanguagePair
+            english={
+              <TextField
+                name="menuDesc"
+                label="Menu description"
+                required
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.menuDesc ?? ""}
+                sx={fieldSx}
+              />
+            }
+            chinese={
+              <TextField
+                name="menuDescZh"
+                label="菜单描述"
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.menuDescZh ?? ""}
+                sx={zhFieldSx}
+              />
+            }
+          />
+          <TextField
+            name="menuIcon"
+            label="Menu icon"
+            select
+            required
+            fullWidth
+            size="small"
+            disabled={pending}
+            defaultValue={project?.menuIcon && isMenuIcon(project.menuIcon) ? project.menuIcon : ""}
+            helperText="Shown on the right of this row."
+            sx={fieldSx}
+          >
+            <MenuItem value="" disabled>
+              Select an icon
             </MenuItem>
-          ))}
-        </TextField>
-        <FeatureFields
-          features={features}
-          disabled={pending}
-          onChange={setFeatures}
-        />
-        <LanguagePair
-          english={
-            <TextField
-              name="whyIt"
-              label="Why You Need It"
-              required
-              fullWidth
-              multiline
-              minRows={4}
-              disabled={pending}
-              defaultValue={project?.whyIt ?? ""}
-              sx={fieldSx}
+            {MENU_ICONS.map((icon) => (
+              <MenuItem key={icon} value={icon}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                  <MenuMark name={icon} />
+                  {MENU_ICON_LABELS[icon]}
+                </Box>
+              </MenuItem>
+            ))}
+          </TextField>
+        </FormSection>
+        <FormSection title="Product name" hint="The title and the line under it in the popup.">
+          <LanguagePair
+            english={
+              <TextField
+                name="name"
+                label="Project name"
+                required
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.name ?? ""}
+                sx={fieldSx}
+              />
+            }
+            chinese={
+              <TextField
+                name="nameZh"
+                label="项目名"
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.nameZh ?? ""}
+                sx={zhFieldSx}
+              />
+            }
+          />
+          <LanguagePair
+            english={
+              <TextField
+                name="subtitle"
+                label="Subtitle"
+                required
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.subtitle ?? ""}
+                sx={fieldSx}
+              />
+            }
+            chinese={
+              <TextField
+                name="subtitleZh"
+                label="副标题"
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.subtitleZh ?? ""}
+                sx={zhFieldSx}
+              />
+            }
+          />
+        </FormSection>
+        <FormSection title="Key features" hint="Up to 6. Chinese name is optional.">
+          <FeatureFields
+            features={features}
+            disabled={pending}
+            onChange={setFeatures}
+          />
+        </FormSection>
+        <FormSection title="Why you need it" hint="The two text blocks in the middle of the popup.">
+          <LanguagePair
+            english={
+              <TextField
+                name="whyIt"
+                label="Why You Need It"
+                required
+                fullWidth
+                multiline
+                minRows={4}
+                disabled={pending}
+                defaultValue={project?.whyIt ?? ""}
+                sx={fieldSx}
+              />
+            }
+            chinese={
+              <TextField
+                name="whyItZh"
+                label="为什么需要"
+                fullWidth
+                multiline
+                minRows={4}
+                disabled={pending}
+                defaultValue={project?.whyItZh ?? ""}
+                sx={zhFieldSx}
+              />
+            }
+          />
+          <LanguagePair
+            english={
+              <TextField
+                name="howWeHelp"
+                label="How We Help"
+                required
+                fullWidth
+                multiline
+                minRows={4}
+                disabled={pending}
+                defaultValue={project?.howWeHelp ?? ""}
+                sx={fieldSx}
+              />
+            }
+            chinese={
+              <TextField
+                name="howWeHelpZh"
+                label="我们如何协助"
+                fullWidth
+                multiline
+                minRows={4}
+                disabled={pending}
+                defaultValue={project?.howWeHelpZh ?? ""}
+                sx={zhFieldSx}
+              />
+            }
+          />
+        </FormSection>
+        <FormSection title="Visit site" hint="Optional. Shown as Visit Site. The text is this link.">
+          <TextField
+            name="landingUrl"
+            label="Landing page link (optional)"
+            placeholder="https://"
+            fullWidth
+            size="small"
+            disabled={pending}
+            defaultValue={project?.landingUrl ?? ""}
+            sx={fieldSx}
+          />
+        </FormSection>
+        <FormSection title="Button" hint="The gold button. Leave the link empty and it opens Telegram.">
+          <LanguagePair
+            english={
+              <TextField
+                name="ctaText"
+                label="Button text"
+                required
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.ctaText ?? ""}
+                sx={fieldSx}
+              />
+            }
+            chinese={
+              <TextField
+                name="ctaTextZh"
+                label="按钮文字"
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.ctaTextZh ?? ""}
+                sx={zhFieldSx}
+              />
+            }
+          />
+          <TextField
+            name="buttonUrl"
+            label="Button link (optional)"
+            placeholder="https://"
+            fullWidth
+            size="small"
+            disabled={pending}
+            defaultValue={project?.buttonUrl ?? ""}
+            sx={fieldSx}
+          />
+          <LanguagePair
+            english={
+              <TextField
+                name="footerText"
+                label="Line under the button"
+                required
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.footerText ?? ""}
+                sx={fieldSx}
+              />
+            }
+            chinese={
+              <TextField
+                name="footerTextZh"
+                label="按钮下方文字"
+                fullWidth
+                size="small"
+                disabled={pending}
+                defaultValue={project?.footerTextZh ?? ""}
+                sx={zhFieldSx}
+              />
+            }
+          />
+        </FormSection>
+        <FormSection title="Media" hint="The website card, the main image, and the gallery under it.">
+          <Box>
+            <input type="hidden" name="showCard" value={showCard ? "1" : "0"} />
+            <FormControlLabel
+              sx={{
+                m: 0,
+                alignItems: "center",
+                "& .MuiFormControlLabel-label": { fontSize: 13, lineHeight: "20px" },
+              }}
+              control={
+                <Switch
+                  size="small"
+                  checked={showCard}
+                  onChange={(event) => setShowCard(event.target.checked)}
+                  disabled={pending}
+                />
+              }
+              label="Show card on the website"
             />
-          }
-          chinese={
-            <TextField
-              name="whyItZh"
-              label="为什么需要"
-              fullWidth
-              multiline
-              minRows={4}
-              disabled={pending}
-              defaultValue={project?.whyItZh ?? ""}
-              sx={zhFieldSx}
-            />
-          }
-        />
-        <LanguagePair
-          english={
-            <TextField
-              name="howWeHelp"
-              label="How We Help"
-              required
-              fullWidth
-              multiline
-              minRows={4}
-              disabled={pending}
-              defaultValue={project?.howWeHelp ?? ""}
-              sx={fieldSx}
-            />
-          }
-          chinese={
-            <TextField
-              name="howWeHelpZh"
-              label="我们如何协助"
-              fullWidth
-              multiline
-              minRows={4}
-              disabled={pending}
-              defaultValue={project?.howWeHelpZh ?? ""}
-              sx={zhFieldSx}
-            />
-          }
-        />
-        <LanguagePair
-          english={
-            <TextField
-              name="ctaText"
-              label="Button text"
-              required
-              fullWidth
-              size="small"
-              disabled={pending}
-              defaultValue={project?.ctaText ?? ""}
-              sx={fieldSx}
-            />
-          }
-          chinese={
-            <TextField
-              name="ctaTextZh"
-              label="按钮文字"
-              fullWidth
-              size="small"
-              disabled={pending}
-              defaultValue={project?.ctaTextZh ?? ""}
-              sx={zhFieldSx}
-            />
-          }
-        />
-        <Typography variant="caption" color="text.secondary" sx={{ mt: -1 }}>
-          The gold button opens the button link. Leave that link empty and it opens Telegram.
-        </Typography>
-        <TextField
-          name="buttonUrl"
-          label="Button link (optional)"
-          placeholder="https://"
-          fullWidth
-          size="small"
-          disabled={pending}
-          defaultValue={project?.buttonUrl ?? ""}
-          sx={fieldSx}
-        />
-        <LanguagePair
-          english={
-            <TextField
-              name="footerText"
-              label="Line under the button"
-              required
-              fullWidth
-              size="small"
-              disabled={pending}
-              defaultValue={project?.footerText ?? ""}
-              sx={fieldSx}
-            />
-          }
-          chinese={
-            <TextField
-              name="footerTextZh"
-              label="按钮下方文字"
-              fullWidth
-              size="small"
-              disabled={pending}
-              defaultValue={project?.footerTextZh ?? ""}
-              sx={zhFieldSx}
-            />
-          }
-        />
-        <TextField
-          name="landingUrl"
-          label="Landing page link (optional)"
-          placeholder="https://"
-          fullWidth
-          size="small"
-          disabled={pending}
-          defaultValue={project?.landingUrl ?? ""}
-          sx={fieldSx}
-        />
-        <Typography variant="caption" color="text.secondary" sx={{ mt: -1 }}>
-          Optional. Shown under How We Help as Visit Site. The text is this link.
-        </Typography>
-        <ImageField
-          name="mainImage"
-          keptName="keptMainImage"
-          label="Main media (required)"
-          hint={MAIN_MEDIA_HINT}
-          disabled={pending}
-          existingUrls={project?.mainImageUrl ? [project.mainImageUrl] : []}
-        />
-        <ImageField
-          name="detailImages"
-          keptName="keptDetailImages"
-          label="Detail media (optional)"
-          hint={DETAIL_MEDIA_HINT}
-          disabled={pending}
-          multiple
-          existingUrls={project?.detailImageUrls ?? []}
-        />
+          </Box>
+          <ImageField
+            name="mainImage"
+            keptName="keptMainImage"
+            label={showCard ? "Main media (required)" : "Main media (optional)"}
+            hint={MAIN_MEDIA_HINT}
+            disabled={pending}
+            existingUrls={project?.mainImageUrl ? [project.mainImageUrl] : []}
+          />
+          <ImageField
+            name="detailImages"
+            keptName="keptDetailImages"
+            label="Detail media (optional)"
+            hint={DETAIL_MEDIA_HINT}
+            disabled={pending}
+            multiple
+            existingUrls={project?.detailImageUrls ?? []}
+          />
+        </FormSection>
       </DialogContent>
       <DialogActions sx={{ flexShrink: 0, px: 3, pb: 2.5 }}>
         <Button type="button" onClick={onCancel} disabled={pending}>
@@ -488,6 +562,42 @@ function ProjectFormFields({
           {pending ? <CircularProgress size={18} color="inherit" /> : submitLabel}
         </Button>
       </DialogActions>
+    </Box>
+  );
+}
+
+function FormSection({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        p: 2,
+        border: "1px solid #E7E2F0",
+        borderRadius: cornerRadius,
+        bgcolor: "#F7F5FC",
+      }}
+    >
+      <Box>
+        <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>
+          {title}
+        </Typography>
+        {hint ? (
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+            {hint}
+          </Typography>
+        ) : null}
+      </Box>
+      {children}
     </Box>
   );
 }
@@ -529,13 +639,7 @@ function FeatureFields({
 
   return (
     <Box>
-      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-        Key features
-      </Typography>
-      <Typography variant="caption" color="text.secondary">
-        Up to 6. Chinese name is optional.
-      </Typography>
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25, mt: 1.25 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
         {features.map((feature, index) => (
           <Box
             key={index}
