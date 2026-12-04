@@ -41,7 +41,7 @@ export default async function Home() {
           <Box
             className="landing-frame"
             style={{
-              height: landingFrameHeightCss(false),
+              height: landingFrameHeightCss(),
             }}
           >
             <Box
