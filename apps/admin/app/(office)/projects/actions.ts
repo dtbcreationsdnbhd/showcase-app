@@ -9,7 +9,7 @@ import {
   isFeatureIcon,
   type ProjectFeature,
 } from "@/lib/project-sheet";
-import { isNavMenuKey } from "@/lib/nav-menu";
+import { isMenuIcon } from "@/lib/menu-icons";
 import { createClient } from "@/lib/supabase/server";
 
 const BUCKET = "project-images";
@@ -43,14 +43,11 @@ export async function createShowcaseProject(
   }
 
   if (!sheet.ok) return sheet;
-  const menuKeyResult = readMenuKey(formData);
-  if (!menuKeyResult.ok) return menuKeyResult;
+  const menu = readMenu(formData);
+  if (!menu.ok) return menu;
 
-  if (!mainMedia.ok || !mainMedia.media) {
-    return {
-      ok: false,
-      message: mainMedia.ok ? "Upload a main media file." : "Could not save the project.",
-    };
+  if (!mainMedia.ok) {
+    return { ok: false, message: "Could not save the project." };
   }
 
   if (detailMedia.some((item) => !item.ok)) {
@@ -77,23 +74,26 @@ export async function createShowcaseProject(
     return { ok: false, message: "Sign in to create a project." };
   }
 
-  const uploaded = [mainMedia.media.path, ...details.map((item) => item.path)];
-  const mainUrl = mainMedia.media.url;
+  const uploaded = [
+    ...(mainMedia.media ? [mainMedia.media.path] : []),
+    ...details.map((item) => item.path),
+  ];
+  const mainUrl = mainMedia.media?.url ?? "";
   const detailUrls = details.map((item) => item.url);
-
-  if (await menuKeyTaken(supabase, table, menuKeyResult.menuKey)) {
-    await supabase.storage.from(BUCKET).remove(uploaded);
-    return {
-      ok: false,
-      message: "That navbar item is already linked to another project.",
-    };
+  const showCard = readShowCard(formData);
+  if (showCard && !mainUrl) {
+    if (uploaded.length > 0) await supabase.storage.from(BUCKET).remove(uploaded);
+    return { ok: false, message: "Upload a main image or video to show the card." };
   }
 
   const row = {
     id,
     name,
     category,
-    menu_key: menuKeyResult.menuKey,
+    menu_desc: menu.desc,
+    menu_desc_zh: menu.descZh,
+    menu_icon: menu.icon,
+    show_card: showCard,
     tags: [],
     subtitle: sheet.subtitle,
     features: sheet.features,
@@ -147,21 +147,14 @@ export async function updateShowcaseProject(
   }
 
   if (!sheet.ok) return sheet;
-  const menuKeyResult = readMenuKey(formData);
-  if (!menuKeyResult.ok) return menuKeyResult;
+  const menu = readMenu(formData);
+  if (!menu.ok) return menu;
 
   if (!mainMedia.ok || detailMedia.some((item) => !item.ok)) {
     return { ok: false, message: "Could not save the project." };
   }
   const uploadedMain = mainMedia.media;
   const uploadedDetails = detailMedia.flatMap((item) => (item.ok && item.media ? [item.media] : []));
-
-  if (!uploadedMain && !keptMain) {
-    return {
-      ok: false,
-      message: "Upload a main media file.",
-    };
-  }
 
   let table: ReturnType<typeof projectTable>;
   try {
@@ -229,15 +222,10 @@ export async function updateShowcaseProject(
 
   const mainUrl = uploadedMain?.url ?? keptMain;
   const detailUrls = [...keptDetailUrls, ...uploadedDetails.map((item) => item.url)];
-
-  if (await menuKeyTaken(supabase, table, menuKeyResult.menuKey, id)) {
-    if (uploaded.length > 0) {
-      await supabase.storage.from(BUCKET).remove(uploaded);
-    }
-    return {
-      ok: false,
-      message: "That navbar item is already linked to another project.",
-    };
+  const showCard = readShowCard(formData);
+  if (showCard && !mainUrl) {
+    await discardUploads();
+    return { ok: false, message: "Upload a main image or video to show the card." };
   }
 
   const saved = await writeProject(
@@ -247,7 +235,10 @@ export async function updateShowcaseProject(
     {
       name,
       category,
-      menu_key: menuKeyResult.menuKey,
+      menu_desc: menu.desc,
+      menu_desc_zh: menu.descZh,
+      menu_icon: menu.icon,
+      show_card: showCard,
       subtitle: sheet.subtitle,
       features: sheet.features,
       why_it: sheet.whyIt,
@@ -382,6 +373,12 @@ const BUTTON_COLUMN_MISSING =
 const MENU_KEY_COLUMN_MISSING =
   "The navbar link needs the new menu_key column. Run apps/web/supabase/schema.sql in the Supabase SQL Editor, then save again.";
 
+const MENU_COLUMNS_MISSING =
+  "The navbar description needs the new menu columns. Run apps/web/supabase/schema.sql in the Supabase SQL Editor, then save again.";
+
+const SHOW_CARD_COLUMN_MISSING =
+  "The website card switch needs the new show_card column. Run apps/web/supabase/schema.sql in the Supabase SQL Editor, then save again.";
+
 function sheetHasZhColumns(sheet: ProjectSheet) {
   return Object.values(zhColumns(sheet)).some((value) => value.length > 0);
 }
@@ -400,6 +397,14 @@ function missingButtonColumn(message: string) {
 
 function missingMenuKeyColumn(message: string) {
   return message.includes("menu_key");
+}
+
+function missingMenuColumn(message: string) {
+  return message.includes("menu_desc") || message.includes("menu_icon");
+}
+
+function missingShowCardColumn(message: string) {
+  return message.includes("show_card");
 }
 
 function sheetHasLanding(sheet: ProjectSheet) {
@@ -421,6 +426,14 @@ async function writeProject(
     mode === "insert"
       ? await supabase.from(table).insert(withSheet)
       : await supabase.from(table).update(withSheet).eq("id", id ?? "").select("id");
+
+  if (wrote.error && missingShowCardColumn(wrote.error.message)) {
+    return { ok: false, message: SHOW_CARD_COLUMN_MISSING };
+  }
+
+  if (wrote.error && missingMenuColumn(wrote.error.message)) {
+    return { ok: false, message: MENU_COLUMNS_MISSING };
+  }
 
   if (wrote.error && missingMenuKeyColumn(wrote.error.message)) {
     if (String(row.menu_key ?? "").length > 0) {
@@ -487,26 +500,22 @@ async function writeProject(
   };
 }
 
-function readMenuKey(
-  formData: FormData,
-): { ok: true; menuKey: string } | { ok: false; message: string } {
-  const menuKey = String(formData.get("menuKey") ?? "").trim();
-  if (menuKey && !isNavMenuKey(menuKey)) {
-    return { ok: false, message: "Pick a navbar item." };
-  }
-  return { ok: true, menuKey };
+function readShowCard(formData: FormData) {
+  const value = String(formData.get("showCard") ?? "").trim().toLowerCase();
+  return value === "on" || value === "true" || value === "1";
 }
 
-async function menuKeyTaken(
-  supabase: OfficeClient,
-  table: ReturnType<typeof projectTable>,
-  menuKey: string,
-  exceptId?: string,
-) {
-  if (!menuKey) return false;
-  const found = await supabase.from(table).select("id").eq("menu_key", menuKey);
-  if (found.error) return false;
-  return (found.data ?? []).some((row) => row.id !== exceptId);
+function readMenu(
+  formData: FormData,
+):
+  | { ok: true; desc: string; descZh: string; icon: string }
+  | { ok: false; message: string } {
+  const desc = String(formData.get("menuDesc") ?? "").trim();
+  const descZh = String(formData.get("menuDescZh") ?? "").trim();
+  const icon = String(formData.get("menuIcon") ?? "").trim();
+  if (!desc) return { ok: false, message: "Fill in the menu description." };
+  if (!isMenuIcon(icon)) return { ok: false, message: "Pick a menu icon." };
+  return { ok: true, desc, descZh, icon };
 }
 
 function readSheet(formData: FormData):

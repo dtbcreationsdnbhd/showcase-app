@@ -6,7 +6,7 @@ export const PROJECT_CATEGORIES = [
   },
   {
     value: "service",
-    label: "Service",
+    label: "SEO Services",
   },
   {
     value: "website_designs",
@@ -35,7 +35,7 @@ export function isProjectCategory(value: string): value is ProjectCategory {
 
 const CATEGORY_ZH: Record<ProjectCategory, string> = {
   digital_tools: "数字化工具",
-  service: "服务",
+  service: "SEO 服务",
   website_designs: "网站设计",
   platform_creation: "平台搭建",
 };

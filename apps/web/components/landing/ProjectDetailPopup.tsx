@@ -687,8 +687,10 @@ export default function ProjectDetailPopup({
     detail.features.length > 0;
   const sheet = hasSheet ? detail : { ...detail, ...SAMPLE_SHEET };
   const mainSrc = project.mainImageUrl.trim();
-  const details = projectGalleryMedia(project).media.filter((url) => url !== mainSrc);
-  const media = mainSrc ? [mainSrc, ...details] : details;
+  const details = mainSrc
+    ? projectGalleryMedia(project).media.filter((url) => url !== mainSrc)
+    : [];
+  const media = mainSrc ? [mainSrc, ...details] : [];
   const [slide, setSlide] = useState(0);
   const [mounted, setMounted] = useState(false);
   const imageSrc = media[slide] ?? media[0] ?? null;
@@ -746,7 +748,8 @@ export default function ProjectDetailPopup({
     return null;
   }
 
-  const cardW = figmaPx(PAD_X + PHOTO_W + COL_GAP + TEXT_W + PAD_X);
+  const showPhoto = media.length > 0;
+  const cardW = figmaPx(PAD_X + (showPhoto ? PHOTO_W + COL_GAP : 0) + TEXT_W + PAD_X);
   const closeSize = figmaPx(36);
   const cardH = figmaPx(PAD_Y * 2 + POPUP_SCALE_H + 72);
 
@@ -877,6 +880,7 @@ export default function ProjectDetailPopup({
               boxSizing: "border-box",
             }}
           >
+            {showPhoto ? (
             <Box
               sx={{
                 display: "flex",
@@ -919,6 +923,7 @@ export default function ProjectDetailPopup({
                 />
               ) : null}
             </Box>
+            ) : null}
 
           <Box
             sx={{

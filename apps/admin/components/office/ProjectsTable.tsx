@@ -11,7 +11,7 @@ import ProjectDetailsButton from "@/components/office/ProjectDetailsButton";
 import { projectCategoryLabel } from "@/lib/project-categories";
 import { formatProjectDate, type ShowcaseProject } from "@/lib/projects";
 
-const columns = ["Name", "Category", "Created At", "Updated At", "Action"] as const;
+const columns = ["Name", "Category", "Show card", "Created At", "Updated At", "Action"] as const;
 
 const tableSx = {
   width: "100%",
@@ -80,6 +80,9 @@ export default function ProjectsTable({
                 <TableCell>
                   {row.category ? projectCategoryLabel(row.category) : "—"}
                 </TableCell>
+                <TableCell sx={{ color: row.showCard ? "#171717" : "#8A8499" }}>
+                  {row.showCard ? "true" : "false"}
+                </TableCell>
                 <TableCell>{formatProjectDate(row.createdAt)}</TableCell>
                 <TableCell>{formatProjectDate(row.updatedAt)}</TableCell>
                 <TableCell>
@@ -100,10 +103,11 @@ export default function ProjectsTable({
 function Cols() {
   return (
     <colgroup>
-      <col style={{ width: "28%" }} />
-      <col style={{ width: "18%" }} />
       <col style={{ width: "22%" }} />
-      <col style={{ width: "22%" }} />
+      <col style={{ width: "16%" }} />
+      <col style={{ width: "14%" }} />
+      <col style={{ width: "19%" }} />
+      <col style={{ width: "19%" }} />
       <col style={{ width: "10%" }} />
     </colgroup>
   );

@@ -22,7 +22,7 @@ import {
 } from "@/lib/landing-layout";
 import { getLocale } from "@/lib/get-locale";
 import { listContactLinks } from "@/lib/contact-links";
-import { listProjects, localizeProjects, projectToHeroSlide } from "@/lib/projects";
+import { listProjects, localizeProjects, projectToHeroSlide, showsWebsiteCard } from "@/lib/projects";
 
 export default async function Home() {
   const locale = await getLocale();
@@ -32,7 +32,7 @@ export default async function Home() {
   const logoSrc = getLandingLogoSrc();
   const heroDesktopSrc = getLandingHeroDesktopSrc();
   const heroSrc = getLandingHeroMobileSrc() ?? getLandingHeroSrc();
-  const heroSlides = projects.map((project) => projectToHeroSlide(project, locale));
+  const heroSlides = projects.filter(showsWebsiteCard).map((project) => projectToHeroSlide(project, locale));
 
   return (
     <ViewportFrame

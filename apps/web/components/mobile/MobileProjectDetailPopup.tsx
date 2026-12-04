@@ -92,8 +92,10 @@ export default function MobileProjectDetailPopup({
     project.features.length > 0;
   const sheet = hasSheet ? project : { ...project, ...SAMPLE_SHEET };
   const mainSrc = project.mainImageUrl.trim();
-  const details = projectGalleryMedia(project).media.filter((url) => url !== mainSrc);
-  const media = mainSrc ? [mainSrc, ...details] : details;
+  const details = mainSrc
+    ? projectGalleryMedia(project).media.filter((url) => url !== mainSrc)
+    : [];
+  const media = mainSrc ? [mainSrc, ...details] : [];
   const imageSrc = media[slide] ?? null;
   const canSlide = media.length > 1;
   const landingUrl = landingPageUrl(project.landingUrl);
@@ -234,6 +236,8 @@ export default function MobileProjectDetailPopup({
               pb: "20px",
             }}
           >
+            {mainSrc ? (
+            <>
             <Box sx={{ position: "relative", width: "100%" }}>
               <Box
                 sx={{
@@ -315,6 +319,8 @@ export default function MobileProjectDetailPopup({
                   />
                 ) : null}
               </Box>
+            ) : null}
+            </>
             ) : null}
 
             <Box sx={{ display: "flex", flexDirection: "column", gap: "16px", mt: "18px" }}>

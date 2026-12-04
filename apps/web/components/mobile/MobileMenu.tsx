@@ -6,11 +6,20 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
+import MenuGlyph from "@/components/landing/MenuGlyph";
 import PillButton from "@/components/landing/PillButton";
 import { useTelegramHref } from "@/components/landing/TelegramHref";
 import MobileProjectDetailPopup from "@/components/mobile/MobileProjectDetailPopup";
 import { COPYRIGHT_LINES, copyrightText } from "@/lib/landing-content";
-import { findServiceProject, NAV_LINKS, SERVICES_MENU, type ServiceGroup } from "@/lib/landing-nav";
+import {
+  isMenuIcon,
+  menuProjectDesc,
+  menuProjectLabel,
+  NAV_LINKS,
+  projectsInMenuGroup,
+  SERVICES_MENU,
+  type ServiceGroup,
+} from "@/lib/landing-nav";
 import { GOLD_RIM } from "@/lib/gold-theme";
 import { CJK_FONT, chromeCopy, navLabel, type Locale } from "@/lib/locale";
 import { localizeProject, type ShowcaseProject } from "@/lib/projects";
@@ -390,14 +399,12 @@ export default function MobileMenu({
                         </Typography>
                       ) : null}
                     </Box>
-                    {group.items.map((item) => (
+                    {projectsInMenuGroup(group.category, projects).map((project) => (
                       <Box
-                        key={item.id}
+                        key={project.id}
                         component="button"
                         type="button"
                         onClick={() => {
-                          const project = findServiceProject(group.id, item, projects);
-                          if (!project) return;
                           setSelected(localizeProject(project, locale));
                         }}
                         sx={{
@@ -424,49 +431,37 @@ export default function MobileMenu({
                               component="span"
                               sx={{ ...face, fontWeight: 600, fontSize: 16, lineHeight: "22px", color: "#FFFFFF" }}
                             >
-                              {item.label[locale] ?? item.label.en}
+                              {menuProjectLabel(project, locale)}
                             </Typography>
-                            {item.tag ? (
-                              <Typography
-                                component="span"
-                                sx={{
-                                  ...face,
-                                  fontWeight: 500,
-                                  fontSize: 11,
-                                  lineHeight: "14px",
-                                  px: "8px",
-                                  py: "2px",
-                                  borderRadius: "9999px",
-                                  background: "rgba(255, 45, 120, 0.22)",
-                                  color: "#FFB3CC",
-                                }}
-                              >
-                                {item.tag[locale] ?? item.tag.en}
-                              </Typography>
-                            ) : null}
                           </Box>
-                          <Typography
-                            component="span"
-                            sx={{ ...face, display: "block", mt: "2px", fontWeight: 400, fontSize: 13, lineHeight: "18px", color: "rgba(255, 255, 255, 0.62)" }}
+                          {menuProjectDesc(project, locale) ? (
+                            <Typography
+                              component="span"
+                              sx={{ ...face, display: "block", mt: "2px", fontWeight: 400, fontSize: 13, lineHeight: "18px", color: "rgba(255, 255, 255, 0.62)" }}
+                            >
+                              {menuProjectDesc(project, locale)}
+                            </Typography>
+                          ) : null}
+                        </Box>
+                        {isMenuIcon(project.menuIcon) ? (
+                          <MenuGlyph name={project.menuIcon} size={22} />
+                        ) : (
+                          <Box
+                            component="svg"
+                            viewBox="0 0 16 16"
+                            aria-hidden
+                            sx={{ width: 16, height: 16, flexShrink: 0, display: "block" }}
                           >
-                            {item.desc[locale] ?? item.desc.en}
-                          </Typography>
-                        </Box>
-                        <Box
-                          component="svg"
-                          viewBox="0 0 16 16"
-                          aria-hidden
-                          sx={{ width: 16, height: 16, flexShrink: 0, display: "block" }}
-                        >
-                          <path
-                            d="M6 3l5 5-5 5"
-                            fill="none"
-                            stroke="rgba(255, 214, 128, 0.9)"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </Box>
+                            <path
+                              d="M6 3l5 5-5 5"
+                              fill="none"
+                              stroke="rgba(255, 214, 128, 0.9)"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </Box>
+                        )}
                       </Box>
                     ))}
                   </Box>
