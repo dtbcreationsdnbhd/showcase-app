@@ -55,18 +55,18 @@ export function chromeCopy(locale: Locale) {
 const HERO = {
   en: {
     lines: [
-      { before: "Crafting ", accent: "Vision", after: "," },
-      { before: "Empowering ", accent: "Creation", after: "" },
+      { before: "Connect ", accent: "Visions", after: "" },
+      { before: "Create ", accent: "Growth", after: "" },
     ],
-    body: "Empower your business with next-gen AI-powered tools, video creation, and design assets. From creative content to automated workflows, we craft your vision for commercial success.",
+    body: "We connect creativity, AI, and digital strategy to turn your vision into campaigns, content, and tools that help your business grow.",
     cta: "Get a Free Consultation",
   },
   zh: {
     lines: [
-      { before: "以创意构筑", accent: "远景", after: "，" },
-      { before: "以科技创造", accent: "未来", after: "。" },
+      { before: "让创意创造", accent: "价值", after: "" },
+      { before: "让品牌持续", accent: "增长", after: "" },
     ],
-    body: "借助新一代 AI 智能工具、视频制作与创意设计解决方案，为您的业务注入全新动力。从创意内容制作到自动化运营，我们致力于将您的商业愿景转化为实际成果，助力品牌提升竞争力，实现业务增长。",
+    body: "融合创意制作、AI 技术与数字营销策略，为品牌打造专属内容与营销解决方案，扩大市场影响力，开拓更多商业机会。",
     cta: "立即咨询",
   },
 } as const;
