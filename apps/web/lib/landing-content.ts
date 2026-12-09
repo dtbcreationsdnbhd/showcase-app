@@ -290,6 +290,112 @@ export function faqCopy(locale: "en" | "zh") {
   };
 }
 
+export type SolutionIcon =
+  | "film"
+  | "target"
+  | "landing"
+  | "bot"
+  | "chart"
+  | "code";
+
+export type SolutionStepIcon = "megaphone" | "cursor" | "bars" | "layers";
+
+export function solutionsCopy(locale: "en" | "zh") {
+  const stepIcons: readonly SolutionStepIcon[] = [
+    "megaphone",
+    "cursor",
+    "bars",
+    "layers",
+  ];
+  if (locale === "zh") {
+    return {
+      eyebrow: "我们的解决方案",
+      titleLead: "精准的解决方案，",
+      titleGold: "助力企业实现更智慧的业务增长。",
+      intro:
+        "提升品牌曝光、精准触达目标受众，并通过强大的数字广告解决方案，将网站流量转化为实际商业机遇。",
+      steps: ["精准触达", "高效转化", "数据衡量", "规模增长"].map(
+        (label, i) => ({ label, icon: stepIcons[i] }),
+      ),
+      cards: [
+        {
+          icon: "film",
+          title: "娱乐媒体广告网络",
+          body: "通过整合式广告投放渠道，将您的品牌与娱乐媒体受众连接起来，扩大品牌曝光及市场影响力。",
+        },
+        {
+          icon: "target",
+          title: "精准受众广告",
+          body: "通过专属数字广告渠道，精准触达特定兴趣及需求的目标受众，让广告有效接触潜在客户。",
+        },
+        {
+          icon: "landing",
+          title: "高转化率营销落地页",
+          body: "打造具有吸引力的营销页面，优化访客体验，让每一次点击都更有机会转化为潜在客户。",
+        },
+        {
+          icon: "bot",
+          title: "AI 智能聊天机器人与互动系统",
+          body: "即时与访客互动，自动引导潜在客户，并提供全天候 24/7 的客户沟通与互动服务。",
+        },
+        {
+          icon: "chart",
+          title: "广告成效数据分析仪表板",
+          body: "实时监测网站流量、受众活动及关键互动指标，帮助企业掌握广告表现与营销成效。",
+        },
+        {
+          icon: "code",
+          title: "数据追踪与 Pixel 像素整合",
+          body: "追踪访客在网站上的行为与互动，分析用户行动路径，并准确衡量营销转化成效。",
+        },
+      ] satisfies { icon: SolutionIcon; title: string; body: string }[],
+    };
+  }
+  return {
+    eyebrow: "Our Solutions",
+    titleLead: "Smart Solutions for Smarter ",
+    titleGold: "Business Growth.",
+    intro:
+      "Boost your brand visibility, reach the right audience, and turn traffic into real business opportunities with our powerful digital advertising solutions.",
+    steps: ["Reach", "Convert", "Measure", "Scale"].map((label, i) => ({
+      label,
+      icon: stepIcons[i],
+    })),
+    cards: [
+      {
+        icon: "film",
+        title: "Entertainment Advertising Network",
+        body: "Connect your brand with entertainment audiences through integrated advertising placements.",
+      },
+      {
+        icon: "target",
+        title: "Niche Audience Advertising",
+        body: "Reach specialized audiences through dedicated digital advertising channels.",
+      },
+      {
+        icon: "landing",
+        title: "High-Converting Landing Pages",
+        body: "Make every click count with engaging pages designed to generate leads.",
+      },
+      {
+        icon: "bot",
+        title: "AI Chatbot & Smart Engagement",
+        body: "Engage visitors instantly and guide potential customers 24/7.",
+      },
+      {
+        icon: "chart",
+        title: "Advertising Performance Dashboard",
+        body: "Monitor traffic, audience activity, and key engagement metrics.",
+      },
+      {
+        icon: "code",
+        title: "Data Tracking & Pixel Integration",
+        body: "Track visitor actions and measure conversions.",
+      },
+    ] satisfies { icon: SolutionIcon; title: string; body: string }[],
+  };
+}
+
 export const FAQ_GROUPS: readonly FaqGroup[] = [
   {
     title: "General",
