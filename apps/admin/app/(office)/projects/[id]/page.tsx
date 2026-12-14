@@ -198,10 +198,19 @@ function ProjectSheet({ project }: { project: ShowcaseProject }) {
         </EqualRow>
       </Section>
 
-      <Section title="Visit site" hint="Optional. Shown as Visit Site. The text is this link.">
-        <InfoCell label="Landing page">
-          {project.landingUrl ? <Body>{project.landingUrl}</Body> : <Muted>No landing page</Muted>}
-        </InfoCell>
+      <Section title="Visit site" hint="Optional. Each row is a button under Visit Site. Chinese label is optional.">
+        {project.siteLinks.length === 0 ? (
+          <Muted>No visit site links</Muted>
+        ) : (
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+            {project.siteLinks.map((link, index) => (
+              <InfoCell key={`${link.url}-${index}`} label={link.label}>
+                <Body>{link.url}</Body>
+                <ZhLine>{link.labelZh ?? ""}</ZhLine>
+              </InfoCell>
+            ))}
+          </Box>
+        )}
       </Section>
 
       <Section title="Button" hint="The gold button. Leave the link empty and it opens Telegram.">

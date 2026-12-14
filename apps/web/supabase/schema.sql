@@ -112,13 +112,25 @@
   alter table public.staging_projects add column if not exists footer_text_zh text not null default '';
   alter table public.production_projects add column if not exists footer_text_zh text not null default '';
 
-  -- Optional link to the project's own landing page. Empty hides the Visit Site row.
+  -- Optional link to the project's own landing page. Kept so older rows still load.
   alter table public.staging_projects add column if not exists landing_url text not null default '';
   alter table public.production_projects add column if not exists landing_url text not null default '';
   alter table public.staging_projects drop column if exists landing_label;
   alter table public.production_projects drop column if exists landing_label;
   alter table public.staging_projects drop column if exists landing_label_zh;
   alter table public.production_projects drop column if exists landing_label_zh;
+
+  -- Visit Site buttons. Each item is { label, labelZh, url }. Empty hides the row.
+  alter table public.staging_projects add column if not exists site_links jsonb not null default '[]'::jsonb;
+  alter table public.production_projects add column if not exists site_links jsonb not null default '[]'::jsonb;
+  update public.staging_projects
+  set site_links = jsonb_build_array(jsonb_build_object('label', 'Link', 'url', landing_url))
+  where landing_url <> ''
+    and site_links = '[]'::jsonb;
+  update public.production_projects
+  set site_links = jsonb_build_array(jsonb_build_object('label', 'Link', 'url', landing_url))
+  where landing_url <> ''
+    and site_links = '[]'::jsonb;
 
   -- Optional gold-button link. Empty sends the button to Telegram.
   alter table public.staging_projects add column if not exists button_url text not null default '';

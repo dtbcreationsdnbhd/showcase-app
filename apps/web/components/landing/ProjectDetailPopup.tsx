@@ -16,6 +16,7 @@ import type { FeatureIconName } from "@/lib/project-sheet";
 import {
   landingPageUrl,
   projectGalleryMedia,
+  visibleSiteLinks,
   type ShowcaseProject,
 } from "@/lib/projects";
 
@@ -681,7 +682,7 @@ export default function ProjectDetailPopup({
   const answerSize = locale === "zh" ? figmaPx(13) : figmaPx(16);
   const footerSize = locale === "zh" ? figmaPx(13) : figmaPx(16);
   const detail = project;
-  const landingUrl = landingPageUrl(detail.landingUrl);
+  const siteLinks = visibleSiteLinks(detail.siteLinks);
   const buttonUrl = landingPageUrl(detail.buttonUrl);
   const hasSheet =
     Boolean(detail.subtitle || detail.whyIt || detail.howWeHelp || detail.ctaText || detail.footerText) ||
@@ -1004,26 +1005,39 @@ export default function ProjectDetailPopup({
             </Box>
             ) : null}
 
-            {landingUrl ? (
-            <Box sx={{ display: "flex", flexDirection: "column", gap: `${figmaPx(6)}px`, width: "100%" }}>
+            {siteLinks.length > 0 ? (
+            <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: `${figmaPx(10)}px`, width: "100%" }}>
               <SheetLabel locale={locale}>{labels.visitSite}</SheetLabel>
-              <Typography
-                component="a"
-                href={landingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{
-                  ...bodySx,
-                  ...copyFace,
-                  fontSize: answerSize,
-                  color: "#FFFFFF",
-                  textDecoration: "underline",
-                  textUnderlineOffset: "0.18em",
-                  "&:hover": { color: "#FFE7A3" },
-                }}
-              >
-                {detail.landingUrl.trim()}
-              </Typography>
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: `${figmaPx(20)}px` }}>
+                {siteLinks.map((link, index) => (
+                  <Box
+                    key={`${link.href}-${index}`}
+                    component="a"
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover-grow"
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      height: figmaPx(40),
+                      px: `${figmaPx(20)}px`,
+                      borderRadius: "999px",
+                      textDecoration: "none",
+                      whiteSpace: "nowrap",
+                      ...goldButtonSx,
+                      ...barlow,
+                      ...copyFace,
+                      fontWeight: 600,
+                      fontSize: figmaPx(16),
+                      color: GOLD_INK,
+                    }}
+                  >
+                    {link.label}
+                  </Box>
+                ))}
+              </Box>
             </Box>
             ) : null}
 

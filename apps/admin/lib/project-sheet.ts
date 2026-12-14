@@ -92,3 +92,34 @@ export function parseProjectFeatures(value: unknown): ProjectFeature[] {
 
   return features;
 }
+
+export type SiteLink = {
+  label: string;
+  /** Optional Chinese label. Empty means the site shows `label`. */
+  labelZh?: string;
+  url: string;
+};
+
+export const MAX_SITE_LINKS = 6;
+
+/** Saved links win. An older single landing URL becomes one Link button. */
+export function parseSiteLinks(value: unknown, legacyUrl = ""): SiteLink[] {
+  const links: SiteLink[] = [];
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      if (!item || typeof item !== "object") continue;
+      const record = item as { label?: unknown; labelZh?: unknown; url?: unknown };
+      const label = String(record.label ?? "").trim();
+      const labelZh = String(record.labelZh ?? "").trim();
+      const url = String(record.url ?? "").trim();
+      if (!label || !url) continue;
+      links.push({ label, url, ...(labelZh ? { labelZh } : {}) });
+      if (links.length === MAX_SITE_LINKS) break;
+    }
+  }
+  if (links.length > 0) return links;
+
+  const legacy = legacyUrl.trim();
+  if (!legacy) return [];
+  return [{ label: "Link", url: legacy }];
+}

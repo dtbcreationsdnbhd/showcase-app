@@ -17,6 +17,7 @@ import { isVideoUrl } from "@/lib/project-media";
 import {
   landingPageUrl,
   projectGalleryMedia,
+  visibleSiteLinks,
   type ShowcaseProject,
 } from "@/lib/projects";
 
@@ -99,7 +100,7 @@ export default function MobileProjectDetailPopup({
   const media = mainSrc ? [mainSrc, ...details] : [];
   const imageSrc = media[slide] ?? null;
   const canSlide = media.length > 1;
-  const landingUrl = landingPageUrl(project.landingUrl);
+  const siteLinks = visibleSiteLinks(project.siteLinks);
   const buttonUrl = landingPageUrl(project.buttonUrl);
 
   function goTo(index: number) {
@@ -400,18 +401,38 @@ export default function MobileProjectDetailPopup({
                 </Box>
               ) : null}
 
-              {landingUrl ? (
-                <Box>
+              {siteLinks.length > 0 ? (
+                <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "10px" }}>
                   <Label locale={locale}>{labels.visitSite}</Label>
-                  <Typography
-                    component="a"
-                    href={landingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    sx={{ ...barlow, ...face, display: "inline-block", mt: "6px", fontSize: 14, color: "#FFFFFF", textDecoration: "underline", textUnderlineOffset: "0.18em" }}
-                  >
-                    {project.landingUrl.trim()}
-                  </Typography>
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+                    {siteLinks.map((link, index) => (
+                      <Box
+                        key={`${link.href}-${index}`}
+                        component="a"
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          height: 40,
+                          px: "18px",
+                          borderRadius: "999px",
+                          textDecoration: "none",
+                          whiteSpace: "nowrap",
+                          ...goldButtonSx,
+                          ...barlow,
+                          ...face,
+                          fontWeight: 600,
+                          fontSize: 15,
+                          color: GOLD_INK,
+                        }}
+                      >
+                        {link.label}
+                      </Box>
+                    ))}
+                  </Box>
                 </Box>
               ) : null}
 

@@ -10,7 +10,9 @@ import {
 } from "@/lib/project-filters";
 import {
   parseProjectFeatures,
+  parseSiteLinks,
   type ProjectFeature,
+  type SiteLink,
 } from "@/lib/project-sheet";
 
 export {
@@ -48,7 +50,7 @@ export type ShowcaseProject = {
   ctaTextZh: string;
   footerText: string;
   footerTextZh: string;
-  landingUrl: string;
+  siteLinks: SiteLink[];
   buttonUrl: string;
   menuKey: string;
   menuDesc: string;
@@ -91,6 +93,7 @@ type ProjectRow = {
   footer_text?: string | null;
   footer_text_zh?: string | null;
   landing_url?: string | null;
+  site_links?: unknown;
   button_url?: string | null;
   menu_key?: string | null;
   menu_desc?: string | null;
@@ -150,10 +153,16 @@ export async function listProjects({
   }
 
   const supabase = await createClient();
-  const withCard = await supabase
+  const withLinks = await supabase
     .from(table)
-    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}, show_card`)
+    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}, show_card, site_links`)
     .order("created_at", { ascending: false });
+  const withCard = withLinks.error?.message.includes("site_links")
+    ? await supabase
+        .from(table)
+        .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}, show_card`)
+        .order("created_at", { ascending: false })
+    : withLinks;
   const withMenuCopy = withCard.error?.message.includes("show_card")
     ? await supabase
         .from(table)
@@ -259,11 +268,18 @@ export async function getProject(
   }
 
   const supabase = await createClient();
-  const withCard = await supabase
+  const withLinks = await supabase
     .from(table)
-    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}, show_card`)
+    .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}, show_card, site_links`)
     .eq("id", id)
     .maybeSingle();
+  const withCard = withLinks.error?.message.includes("site_links")
+    ? await supabase
+        .from(table)
+        .select(`${PROJECT_COLUMNS}, ${SHEET_COLUMNS}, ${ZH_COLUMNS}, button_url, menu_key, ${MENU_COLUMNS}, show_card`)
+        .eq("id", id)
+        .maybeSingle()
+    : withLinks;
   const withMenuCopy = withCard.error?.message.includes("show_card")
     ? await supabase
         .from(table)
@@ -346,7 +362,7 @@ function toProject(row: ProjectRow): ShowcaseProject {
     ctaTextZh: row.cta_text_zh ?? "",
     footerText: row.footer_text ?? "",
     footerTextZh: row.footer_text_zh ?? "",
-    landingUrl: row.landing_url ?? "",
+    siteLinks: parseSiteLinks(row.site_links, row.landing_url ?? ""),
     buttonUrl: row.button_url ?? "",
     menuKey: row.menu_key ?? "",
     menuDesc: row.menu_desc ?? "",
@@ -373,6 +389,7 @@ function projectSearchText(row: ShowcaseProject) {
     row.menuDesc,
     row.menuDescZh,
     row.features.map((feature) => `${feature.label} ${feature.labelZh ?? ""}`).join(" "),
+    row.siteLinks.map((link) => `${link.label} ${link.labelZh ?? ""} ${link.url}`).join(" "),
     row.whyIt,
     row.whyItZh,
     row.howWeHelp,
