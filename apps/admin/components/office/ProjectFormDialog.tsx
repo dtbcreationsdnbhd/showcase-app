@@ -22,8 +22,10 @@ import { PROJECT_CATEGORIES } from "@/lib/project-categories";
 import {
   FEATURE_ICON_LABELS,
   FEATURE_ICONS,
+  MAX_SITE_LINKS,
   type FeatureIconName,
   type ProjectFeature,
+  type SiteLink,
 } from "@/lib/project-sheet";
 import {
   PROJECT_MEDIA_ACCEPT,
@@ -185,6 +187,9 @@ function ProjectFormFields({
       ? project.features
       : [{ label: "", icon: "search" }],
   );
+  const [siteLinks, setSiteLinks] = useState<SiteLink[]>(
+    project?.siteLinks.length ? project.siteLinks : [{ label: "", url: "" }],
+  );
   const [showCard, setShowCard] = useState(project?.showCard ?? true);
   const draftId = useRef(crypto.randomUUID());
   const submitLabel = mode === "edit" ? "Save" : "Create";
@@ -199,6 +204,16 @@ function ProjectFormFields({
           label: feature.label.trim(),
           icon: feature.icon,
           labelZh: feature.labelZh?.trim() ?? "",
+        })),
+      ),
+    );
+    data.set(
+      "siteLinks",
+      JSON.stringify(
+        siteLinks.map((link) => ({
+          label: link.label.trim(),
+          labelZh: link.labelZh?.trim() ?? "",
+          url: link.url.trim(),
         })),
       ),
     );
@@ -441,17 +456,8 @@ function ProjectFormFields({
             }
           />
         </FormSection>
-        <FormSection title="Visit site" hint="Optional. Shown as Visit Site. The text is this link.">
-          <TextField
-            name="landingUrl"
-            label="Landing page link (optional)"
-            placeholder="https://"
-            fullWidth
-            size="small"
-            disabled={pending}
-            defaultValue={project?.landingUrl ?? ""}
-            sx={fieldSx}
-          />
+        <FormSection title="Visit site" hint="Optional. Each row is a button under Visit Site. Chinese label is optional.">
+          <SiteLinkFields links={siteLinks} disabled={pending} onChange={setSiteLinks} />
         </FormSection>
         <FormSection title="Button" hint="The gold button. Leave the link empty and it opens Telegram.">
           <LanguagePair
@@ -620,6 +626,82 @@ function LanguagePair({
     >
       {english}
       {chinese}
+    </Box>
+  );
+}
+
+function SiteLinkFields({
+  links,
+  disabled,
+  onChange,
+}: {
+  links: SiteLink[];
+  disabled: boolean;
+  onChange: (links: SiteLink[]) => void;
+}) {
+  function update(index: number, next: SiteLink) {
+    onChange(links.map((link, item) => (item === index ? next : link)));
+  }
+
+  return (
+    <Box>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
+        {links.map((link, index) => (
+          <Box
+            key={index}
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr 1.4fr auto" },
+              gap: 1,
+              alignItems: "center",
+            }}
+          >
+            <TextField
+              label={`Label ${index + 1}`}
+              fullWidth
+              size="small"
+              disabled={disabled}
+              value={link.label}
+              onChange={(event) => update(index, { ...link, label: event.target.value })}
+              sx={fieldSx}
+            />
+            <TextField
+              label="中文 Label"
+              fullWidth
+              size="small"
+              disabled={disabled}
+              value={link.labelZh ?? ""}
+              onChange={(event) => update(index, { ...link, labelZh: event.target.value })}
+              sx={zhFieldSx}
+            />
+            <TextField
+              label="Link"
+              placeholder="https://"
+              fullWidth
+              size="small"
+              disabled={disabled}
+              value={link.url}
+              onChange={(event) => update(index, { ...link, url: event.target.value })}
+              sx={fieldSx}
+            />
+            <Button
+              type="button"
+              disabled={disabled}
+              onClick={() => onChange(links.filter((_, item) => item !== index))}
+            >
+              Remove
+            </Button>
+          </Box>
+        ))}
+      </Box>
+      <Button
+        type="button"
+        disabled={disabled || links.length >= MAX_SITE_LINKS}
+        onClick={() => onChange([...links, { label: "", url: "" }])}
+        sx={{ mt: 1 }}
+      >
+        Add link
+      </Button>
     </Box>
   );
 }

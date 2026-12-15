@@ -6,8 +6,10 @@ import { ownedProjectMediaPath } from "@/lib/project-media";
 import { isProjectCategory, projectTable } from "@/lib/projects";
 import {
   MAX_PROJECT_FEATURES,
+  MAX_SITE_LINKS,
   isFeatureIcon,
   type ProjectFeature,
+  type SiteLink,
 } from "@/lib/project-sheet";
 import { isMenuIcon } from "@/lib/menu-icons";
 import { createClient } from "@/lib/supabase/server";
@@ -328,7 +330,7 @@ type ProjectSheet = {
   howWeHelp: string;
   ctaText: string;
   footerText: string;
-  landingUrl: string;
+  siteLinks: SiteLink[];
   buttonUrl: string;
   nameZh: string;
   subtitleZh: string;
@@ -351,7 +353,13 @@ function zhColumns(sheet: ProjectSheet) {
 
 function landingColumns(sheet: ProjectSheet) {
   return {
-    landing_url: sheet.landingUrl,
+    landing_url: sheet.siteLinks[0]?.url ?? "",
+  };
+}
+
+function siteLinkColumns(sheet: ProjectSheet) {
+  return {
+    site_links: sheet.siteLinks,
   };
 }
 
@@ -366,6 +374,9 @@ const ZH_COLUMNS_MISSING =
 
 const LANDING_COLUMNS_MISSING =
   "Landing page fields need the new project columns. Run apps/web/supabase/schema.sql in the Supabase SQL Editor, then save again.";
+
+const SITE_LINKS_COLUMN_MISSING =
+  "Visit site links need the new project column. Run apps/web/supabase/schema.sql in the Supabase SQL Editor, then save again.";
 
 const BUTTON_COLUMN_MISSING =
   "The button link needs the new project column. Run apps/web/supabase/schema.sql in the Supabase SQL Editor, then save again.";
@@ -389,6 +400,10 @@ function missingZhColumn(message: string) {
 
 function missingLandingColumn(message: string) {
   return message.includes("landing_url");
+}
+
+function missingSiteLinksColumn(message: string) {
+  return message.includes("site_links");
 }
 
 function missingButtonColumn(message: string) {
@@ -421,11 +436,28 @@ async function writeProject(
   sheet: ProjectSheet,
   id?: string,
 ): Promise<ActionResult> {
-  const withSheet = { ...row, ...zhColumns(sheet), ...landingColumns(sheet), ...buttonColumns(sheet) };
+  const withSheet = {
+    ...row,
+    ...zhColumns(sheet),
+    ...landingColumns(sheet),
+    ...siteLinkColumns(sheet),
+    ...buttonColumns(sheet),
+  };
   let wrote =
     mode === "insert"
       ? await supabase.from(table).insert(withSheet)
       : await supabase.from(table).update(withSheet).eq("id", id ?? "").select("id");
+
+  if (wrote.error && missingSiteLinksColumn(wrote.error.message)) {
+    if (sheet.siteLinks.length > 0) {
+      return { ok: false, message: SITE_LINKS_COLUMN_MISSING };
+    }
+    const withoutSiteLinks = { ...row, ...zhColumns(sheet), ...landingColumns(sheet), ...buttonColumns(sheet) };
+    wrote =
+      mode === "insert"
+        ? await supabase.from(table).insert(withoutSiteLinks)
+        : await supabase.from(table).update(withoutSiteLinks).eq("id", id ?? "").select("id");
+  }
 
   if (wrote.error && missingShowCardColumn(wrote.error.message)) {
     return { ok: false, message: SHOW_CARD_COLUMN_MISSING };
@@ -451,7 +483,12 @@ async function writeProject(
     if (sheet.buttonUrl) {
       return { ok: false, message: BUTTON_COLUMN_MISSING };
     }
-    const withoutButton = { ...row, ...zhColumns(sheet), ...landingColumns(sheet) };
+    const withoutButton = {
+      ...row,
+      ...zhColumns(sheet),
+      ...landingColumns(sheet),
+      ...siteLinkColumns(sheet),
+    };
     wrote =
       mode === "insert"
         ? await supabase.from(table).insert(withoutButton)
@@ -532,15 +569,9 @@ function readSheet(formData: FormData):
   const howWeHelpZh = String(formData.get("howWeHelpZh") ?? "").trim();
   const ctaTextZh = String(formData.get("ctaTextZh") ?? "").trim();
   const footerTextZh = String(formData.get("footerTextZh") ?? "").trim();
-  const landingUrl = String(formData.get("landingUrl") ?? "").trim();
   const buttonUrl = String(formData.get("buttonUrl") ?? "").trim();
-
-  if (landingUrl && !landingPageUrl(landingUrl)) {
-    return {
-      ok: false,
-      message: "Landing page link must start with http:// or https://.",
-    };
-  }
+  const siteLinks = readSiteLinks(formData);
+  if (!siteLinks.ok) return siteLinks;
 
   if (buttonUrl && !landingPageUrl(buttonUrl)) {
     return {
@@ -590,7 +621,7 @@ function readSheet(formData: FormData):
     howWeHelp,
     ctaText,
     footerText,
-    landingUrl,
+    siteLinks: siteLinks.siteLinks,
     buttonUrl,
     nameZh,
     subtitleZh,
@@ -599,6 +630,44 @@ function readSheet(formData: FormData):
     ctaTextZh,
     footerTextZh,
   };
+}
+
+function readSiteLinks(
+  formData: FormData,
+): { ok: true; siteLinks: SiteLink[] } | { ok: false; message: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(String(formData.get("siteLinks") ?? "[]"));
+  } catch {
+    return { ok: false, message: "Could not read the visit site links." };
+  }
+  if (!Array.isArray(parsed)) {
+    return { ok: false, message: "Could not read the visit site links." };
+  }
+
+  const siteLinks: SiteLink[] = [];
+  for (const item of parsed) {
+    if (!item || typeof item !== "object") {
+      return { ok: false, message: "Each visit site link needs a label and a URL." };
+    }
+    const label = String((item as { label?: unknown }).label ?? "").trim();
+    const labelZh = String((item as { labelZh?: unknown }).labelZh ?? "").trim();
+    const url = String((item as { url?: unknown }).url ?? "").trim();
+    if (!label && !labelZh && !url) continue;
+    if (!label || !url) {
+      return { ok: false, message: "Each visit site link needs a label and a URL." };
+    }
+    if (!landingPageUrl(url)) {
+      return { ok: false, message: "Visit site links must start with http:// or https://." };
+    }
+    siteLinks.push(labelZh ? { label, labelZh, url } : { label, url });
+  }
+
+  if (siteLinks.length > MAX_SITE_LINKS) {
+    return { ok: false, message: `Add up to ${MAX_SITE_LINKS} visit site links.` };
+  }
+
+  return { ok: true, siteLinks };
 }
 
 function landingPageUrl(value: string) {

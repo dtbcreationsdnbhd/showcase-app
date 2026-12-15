@@ -8,7 +8,12 @@ import {
   type ProjectCategory,
 } from "@/lib/project-categories";
 import { isVideoUrl } from "@/lib/project-media";
-import { parseProjectFeatures, type ProjectFeature } from "@/lib/project-sheet";
+import {
+  parseProjectFeatures,
+  parseSiteLinks,
+  type ProjectFeature,
+  type SiteLink,
+} from "@/lib/project-sheet";
 
 const PROJECT_TABLES = ["staging_projects", "production_projects"] as const;
 
@@ -31,7 +36,7 @@ export type ShowcaseProject = {
   ctaTextZh: string;
   footerText: string;
   footerTextZh: string;
-  landingUrl: string;
+  siteLinks: SiteLink[];
   buttonUrl: string;
   /** Navbar item that opens this project. Empty until the back office saves one. */
   menuKey: string;
@@ -67,6 +72,7 @@ type ProjectRow = {
   footer_text?: string | null;
   footer_text_zh?: string | null;
   landing_url?: string | null;
+  site_links?: unknown;
   button_url?: string | null;
   menu_key?: string | null;
   menu_desc?: string | null;
@@ -148,6 +154,18 @@ export function pickHeroProjects(
   return picked;
 }
 
+/** http(s) links that the Visit Site buttons can open. */
+export function visibleSiteLinks(links: readonly SiteLink[]): { label: string; href: string }[] {
+  const visible: { label: string; href: string }[] = [];
+  for (const link of links) {
+    const href = landingPageUrl(link.url);
+    const label = link.label.trim();
+    if (!href || !label) continue;
+    visible.push({ label, href });
+  }
+  return visible;
+}
+
 /** http(s) landing links only. Anything else stays off the popup. */
 export function landingPageUrl(value: string): string | null {
   const text = value.trim();
@@ -183,6 +201,10 @@ export function localizeProject(
     features: project.features.map((feature) => ({
       ...feature,
       label: pickZh(feature.labelZh ?? "", feature.label),
+    })),
+    siteLinks: project.siteLinks.map((link) => ({
+      ...link,
+      label: pickZh(link.labelZh ?? "", link.label),
     })),
   };
 }
@@ -250,10 +272,16 @@ export async function listProjects(): Promise<ShowcaseProject[]> {
     "name_zh, subtitle_zh, why_it_zh, how_we_help_zh, cta_text_zh, footer_text_zh, landing_url";
   const table = projectTable();
   const menuColumns = "menu_desc, menu_desc_zh, menu_icon";
-  const withCard = await supabase
+  const withLinks = await supabase
     .from(table)
-    .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url, menu_key, ${menuColumns}, show_card`)
+    .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url, menu_key, ${menuColumns}, show_card, site_links`)
     .order("created_at", { ascending: true });
+  const withCard = withLinks.error?.message.includes("site_links")
+    ? await supabase
+        .from(table)
+        .select(`${baseColumns}, ${sheetColumns}, ${zhColumns}, button_url, menu_key, ${menuColumns}, show_card`)
+        .order("created_at", { ascending: true })
+    : withLinks;
   const withMenuCopy = withCard.error?.message.includes("show_card")
     ? await supabase
         .from(table)
@@ -318,7 +346,7 @@ export async function listProjects(): Promise<ShowcaseProject[]> {
     ctaTextZh: row.cta_text_zh ?? "",
     footerText: row.footer_text ?? "",
     footerTextZh: row.footer_text_zh ?? "",
-    landingUrl: row.landing_url ?? "",
+    siteLinks: parseSiteLinks(row.site_links, row.landing_url ?? ""),
     buttonUrl: row.button_url ?? "",
     menuKey: row.menu_key ?? "",
     menuDesc: row.menu_desc ?? "",
