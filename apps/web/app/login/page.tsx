@@ -11,7 +11,6 @@ import {
   MOBILE_DESIGN_WIDTH,
   MOBILE_NAV_HEIGHT,
   MOBILE_STAGE_ZOOM,
-  MOBILE_VIEWPORT_HEIGHT_CSS,
 } from "@/lib/landing-layout-mobile";
 import { loginCopy } from "@/lib/locale";
 import { listProjects } from "@/lib/projects";
@@ -39,6 +38,7 @@ export default async function LoginPage() {
 
   return (
     <ViewportFrame
+      waitForViewport
       desktop={
         <Box component="main">
           <Box
@@ -123,16 +123,14 @@ export default async function LoginPage() {
 
           <Box
             sx={{
-              width: MOBILE_DESIGN_WIDTH,
-              zoom: MOBILE_STAGE_ZOOM,
-              minHeight: MOBILE_VIEWPORT_HEIGHT_CSS,
+              height: "100%",
               boxSizing: "border-box",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              px: "24px",
-              pt: `${MOBILE_NAV_HEIGHT}px`,
-              pb: "32px",
+              px: "8px",
+              pt: `calc(${MOBILE_NAV_HEIGHT} * 100vw / ${MOBILE_DESIGN_WIDTH} + 12px)`,
+              pb: "16px",
             }}
           >
             <LoginForm

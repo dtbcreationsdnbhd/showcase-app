@@ -3,7 +3,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Script from "next/script";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { signInAccount } from "@/app/login/actions";
 import InquirySnackbar, { type InquiryNotice } from "@/components/InquirySnackbar";
 import { glassPanelSx, goldButtonSx, goldTextSx } from "@/lib/gold-theme";
@@ -47,8 +47,9 @@ export default function LoginForm({
   // live in viewport space, so the text caret is not inside a transform.
   const len = (figma: number, mobile: number) =>
     compact ? `${mobile}px` : `calc(${figma} * 100vw / 2050)`;
-  const card = len(440, 360);
-  const pad = len(40, 28);
+  // The reCAPTCHA widget doesn't shrink, so the desktop card stops shrinking once it would no longer fit it.
+  const card = compact ? "360px" : "max(calc(440 * 100vw / 2050), 300px)";
+  const pad = len(40, 12);
   const radius = len(30, 24);
   const title = len(40, 32);
   const label = len(16, 14);
@@ -358,7 +359,7 @@ function RobotCheck({
   const renderWidget = () => {
     const grecaptcha = window.grecaptcha;
     const node = host.current;
-    if (!grecaptcha || !node || widgetId.current !== null) return;
+    if (!siteKey || !grecaptcha || !node || widgetId.current !== null) return;
     grecaptcha.ready(() => {
       if (!host.current || widgetId.current !== null || !window.grecaptcha) return;
       widgetId.current = window.grecaptcha.render(host.current, {
@@ -371,12 +372,22 @@ function RobotCheck({
     });
   };
 
+  useEffect(() => {
+    renderWidget();
+  }, [siteKey]);
+
   if (!siteKey) return null;
+
+  const scaled = scale !== 1;
 
   return (
     <Box
       aria-label={label}
-      sx={{ width: WIDGET_W * scale, height: WIDGET_H * scale, overflow: "hidden" }}
+      sx={{
+        width: scaled ? WIDGET_W * scale : WIDGET_W,
+        height: scaled ? WIDGET_H * scale : WIDGET_H,
+        overflow: scaled ? "hidden" : "visible",
+      }}
     >
       <Script
         src={`https://www.google.com/recaptcha/api.js?hl=${locale === "zh" ? "zh-CN" : "en"}&render=explicit`}
@@ -388,8 +399,7 @@ function RobotCheck({
         sx={{
           width: WIDGET_W,
           height: WIDGET_H,
-          transform: `scale(${scale})`,
-          transformOrigin: "top left",
+          ...(scaled ? { transform: `scale(${scale})`, transformOrigin: "top left" } : null),
         }}
       />
     </Box>
