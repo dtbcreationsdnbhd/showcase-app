@@ -6,6 +6,6 @@ import { stripLocale } from "@/lib/locale";
 
 export default function SiteCursorGate() {
   const pathname = usePathname();
-  if (stripLocale(pathname) === "/account") return null;
+  if (stripLocale(pathname) === "/review") return null;
   return <SiteCursor />;
 }

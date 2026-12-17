@@ -514,6 +514,168 @@
     using (public.is_admin())
     with check (public.is_admin());
 
+  -- ---------------------------------------------------------------------------
+  -- Mock test
+  -- Signed-in accounts may read questions. Admin accounts may add or delete them.
+  -- A user may submit again and again. Each submit is a new attempt, and old
+  -- answers stay as they were. Admin accounts may read every answer.
+  -- ---------------------------------------------------------------------------
+
+  create table if not exists public.staging_test_questions (
+    id uuid primary key default gen_random_uuid(),
+    prompt text not null check (length(prompt) between 1 and 2000),
+    sort_order int not null default 0,
+    created_at timestamptz not null default now()
+  );
+
+  create table if not exists public.production_test_questions (
+    id uuid primary key default gen_random_uuid(),
+    prompt text not null check (length(prompt) between 1 and 2000),
+    sort_order int not null default 0,
+    created_at timestamptz not null default now()
+  );
+
+  create table if not exists public.staging_test_answers (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references auth.users (id) on delete cascade,
+    question_id uuid not null references public.staging_test_questions (id) on delete cascade,
+    attempt_id uuid not null,
+    answer text not null check (length(answer) between 1 and 5000),
+    submitted_at timestamptz not null default now(),
+    constraint staging_test_answers_attempt_question_key unique (attempt_id, question_id)
+  );
+
+  create table if not exists public.production_test_answers (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references auth.users (id) on delete cascade,
+    question_id uuid not null references public.production_test_questions (id) on delete cascade,
+    attempt_id uuid not null,
+    answer text not null check (length(answer) between 1 and 5000),
+    submitted_at timestamptz not null default now(),
+    constraint production_test_answers_attempt_question_key unique (attempt_id, question_id)
+  );
+
+  -- Existing databases were created with one answer per user per question.
+  -- Give those rows one attempt id, then allow later submits to insert more.
+  do $$
+  declare
+    answers text;
+  begin
+    foreach answers in array array['staging_test_answers', 'production_test_answers']
+    loop
+      execute format('alter table public.%I add column if not exists attempt_id uuid', answers);
+      execute format(
+        'update public.%I as answer
+         set attempt_id = grouped.attempt_id
+         from (
+           select user_id, gen_random_uuid() as attempt_id
+           from public.%I
+           where attempt_id is null
+           group by user_id
+         ) as grouped
+         where answer.user_id = grouped.user_id
+           and answer.attempt_id is null',
+        answers,
+        answers
+      );
+      execute format('alter table public.%I alter column attempt_id set not null', answers);
+      execute format(
+        'alter table public.%I drop constraint if exists %I',
+        answers,
+        answers || '_user_id_question_id_key'
+      );
+      if not exists (
+        select 1 from pg_constraint where conname = answers || '_attempt_question_key'
+      ) then
+        execute format(
+          'alter table public.%I add constraint %I unique (attempt_id, question_id)',
+          answers,
+          answers || '_attempt_question_key'
+        );
+      end if;
+    end loop;
+  end $$;
+
+  alter table public.staging_test_questions enable row level security;
+  alter table public.production_test_questions enable row level security;
+  alter table public.staging_test_answers enable row level security;
+  alter table public.production_test_answers enable row level security;
+
+  grant select, insert, delete on public.staging_test_questions to authenticated;
+  grant select, insert, delete on public.production_test_questions to authenticated;
+  grant select, insert on public.staging_test_answers to authenticated;
+  grant select, insert on public.production_test_answers to authenticated;
+
+  drop policy if exists "authenticated can read staging test questions" on public.staging_test_questions;
+  create policy "authenticated can read staging test questions"
+    on public.staging_test_questions
+    for select
+    to authenticated
+    using (true);
+
+  drop policy if exists "authenticated can read production test questions" on public.production_test_questions;
+  create policy "authenticated can read production test questions"
+    on public.production_test_questions
+    for select
+    to authenticated
+    using (true);
+
+  drop policy if exists "admin can insert staging test questions" on public.staging_test_questions;
+  create policy "admin can insert staging test questions"
+    on public.staging_test_questions
+    for insert
+    to authenticated
+    with check (public.is_admin());
+
+  drop policy if exists "admin can insert production test questions" on public.production_test_questions;
+  create policy "admin can insert production test questions"
+    on public.production_test_questions
+    for insert
+    to authenticated
+    with check (public.is_admin());
+
+  drop policy if exists "admin can delete staging test questions" on public.staging_test_questions;
+  create policy "admin can delete staging test questions"
+    on public.staging_test_questions
+    for delete
+    to authenticated
+    using (public.is_admin());
+
+  drop policy if exists "admin can delete production test questions" on public.production_test_questions;
+  create policy "admin can delete production test questions"
+    on public.production_test_questions
+    for delete
+    to authenticated
+    using (public.is_admin());
+
+  drop policy if exists "users can insert own staging test answers" on public.staging_test_answers;
+  create policy "users can insert own staging test answers"
+    on public.staging_test_answers
+    for insert
+    to authenticated
+    with check (user_id = auth.uid() and not public.is_admin());
+
+  drop policy if exists "users can insert own production test answers" on public.production_test_answers;
+  create policy "users can insert own production test answers"
+    on public.production_test_answers
+    for insert
+    to authenticated
+    with check (user_id = auth.uid() and not public.is_admin());
+
+  drop policy if exists "users read own staging test answers, admin reads all" on public.staging_test_answers;
+  create policy "users read own staging test answers, admin reads all"
+    on public.staging_test_answers
+    for select
+    to authenticated
+    using (user_id = auth.uid() or public.is_admin());
+
+  drop policy if exists "users read own production test answers, admin reads all" on public.production_test_answers;
+  create policy "users read own production test answers, admin reads all"
+    on public.production_test_answers
+    for select
+    to authenticated
+    using (user_id = auth.uid() or public.is_admin());
+
   -- New accounts: staff emails become admin, everyone else becomes user.
   -- Existing staff emails are marked admin. An explicit role is left as-is on insert.
   create or replace function public.assign_account_role()

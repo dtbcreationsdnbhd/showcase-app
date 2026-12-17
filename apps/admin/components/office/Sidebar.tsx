@@ -4,6 +4,7 @@ import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import CollectionsOutlinedIcon from "@mui/icons-material/CollectionsOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
+import QuizOutlinedIcon from "@mui/icons-material/QuizOutlined";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Link from "next/link";
@@ -16,6 +17,7 @@ const links = [
   { href: "/projects", label: "Showcase Project", icon: CollectionsOutlinedIcon },
   { href: "/contact", label: "Contact", icon: ForumOutlinedIcon },
   { href: "/users", label: "Users", icon: GroupOutlinedIcon },
+  { href: "/mock-test", label: "Review", icon: QuizOutlinedIcon },
 ] as const;
 
 export default function Sidebar() {

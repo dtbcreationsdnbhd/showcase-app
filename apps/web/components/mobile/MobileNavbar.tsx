@@ -3,11 +3,13 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useCallback, useState } from "react";
+import { signOutAccount } from "@/app/review/actions";
 import BrandLogo from "@/components/landing/BrandLogo";
 import { usePathname } from "next/navigation";
 import LanguageSwitch from "@/components/landing/LanguageSwitch";
 import MobileMenu from "@/components/mobile/MobileMenu";
-import { type Locale } from "@/lib/locale";
+import { GOLD_INK, goldButtonSx } from "@/lib/gold-theme";
+import { chromeCopy, type Locale } from "@/lib/locale";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import {
   MOBILE_NAV_HEIGHT,
@@ -73,10 +75,13 @@ export default function MobileNavbar({
   hrefPrefix = "",
   logoSrc = null,
   projects = [],
+  account = false,
 }: {
   hrefPrefix?: string;
   logoSrc?: string | null;
   projects?: readonly ShowcaseProject[];
+  /** Signed-in pages keep the logo, the language switch, and a logout button. */
+  account?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -166,6 +171,29 @@ export default function MobileNavbar({
               fontSize={14}
             />
           </Box>
+          {account ? (
+            <Box component="form" action={signOutAccount}>
+              <Box
+                component="button"
+                type="submit"
+                sx={{
+                  ...headerFont,
+                  height: 44,
+                  px: "16px",
+                  border: 0,
+                  borderRadius: "9999px",
+                  ...goldButtonSx,
+                  fontWeight: 600,
+                  fontSize: 14,
+                  color: GOLD_INK,
+                  cursor: "pointer",
+                  flexShrink: 0,
+                }}
+              >
+                {chromeCopy(locale).logout}
+              </Box>
+            </Box>
+          ) : (
           <Box
             component="button"
             type="button"
@@ -191,9 +219,11 @@ export default function MobileNavbar({
           >
             <MenuIcon open={open} />
           </Box>
+          )}
         </Box>
       </Box>
 
+      {account ? null : (
       <MobileMenu
         open={open}
         onClose={close}
@@ -201,6 +231,7 @@ export default function MobileNavbar({
         logoSrc={logoSrc}
         projects={projects}
       />
+      )}
     </>
   );
 }
