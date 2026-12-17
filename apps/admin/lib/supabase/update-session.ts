@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { roleOf } from "@/lib/roles";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export async function updateSession(request: NextRequest) {
@@ -30,15 +31,16 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const isLogin = pathname === "/login" || pathname.startsWith("/login/");
+  const admin = roleOf(user) === "admin";
 
-  if (!user && !isLogin) {
+  if (!admin && !isLogin) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
-    redirectUrl.search = "";
+    redirectUrl.search = user ? "?notice=forbidden" : "";
     return withSessionCookies(supabaseResponse, NextResponse.redirect(redirectUrl));
   }
 
-  if (user && isLogin) {
+  if (admin && isLogin) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/";
     redirectUrl.search = "";

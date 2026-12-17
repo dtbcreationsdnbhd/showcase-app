@@ -12,6 +12,7 @@ import {
   type SiteLink,
 } from "@/lib/project-sheet";
 import { isMenuIcon } from "@/lib/menu-icons";
+import { roleOf } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 const BUCKET = "project-images";
@@ -72,8 +73,8 @@ export async function createShowcaseProject(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    return { ok: false, message: "Sign in to create a project." };
+  if (roleOf(user) !== "admin") {
+    return { ok: false, message: user ? "Admin access is required." : "Sign in to create a project." };
   }
 
   const uploaded = [
@@ -173,8 +174,8 @@ export async function updateShowcaseProject(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    return { ok: false, message: "Sign in to update a project." };
+  if (roleOf(user) !== "admin") {
+    return { ok: false, message: user ? "Admin access is required." : "Sign in to update a project." };
   }
 
   const uploaded = [
@@ -295,8 +296,8 @@ export async function deleteShowcaseProject(id: string): Promise<ActionResult> {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    return { ok: false, message: "Sign in to delete a project." };
+  if (roleOf(user) !== "admin") {
+    return { ok: false, message: user ? "Admin access is required." : "Sign in to delete a project." };
   }
 
   const { data, error } = await supabase

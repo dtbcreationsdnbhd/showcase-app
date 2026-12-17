@@ -1,6 +1,7 @@
 "use server";
 
 import { CONTACT_LINKS, cleanContactUrl, contactLinksTable } from "@/lib/contact-links";
+import { roleOf } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 type ActionResult = { ok: true } | { ok: false; message: string };
@@ -21,7 +22,9 @@ export async function saveContactLinks(formData: FormData): Promise<ActionResult
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { ok: false, message: "Sign in to save contact links." };
+  if (roleOf(user) !== "admin") {
+    return { ok: false, message: user ? "Admin access is required." : "Sign in to save contact links." };
+  }
 
   const { error } = await supabase.from(contactLinksTable()).upsert(row);
   if (error) {

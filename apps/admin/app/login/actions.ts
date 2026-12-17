@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { usernameToEmail } from "@/lib/auth";
+import { roleOf } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 export async function signIn(formData: FormData) {
@@ -15,13 +16,18 @@ export async function signIn(formData: FormData) {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
 
   if (error) {
     redirect("/login?notice=invalid");
+  }
+
+  if (roleOf(data.user) !== "admin") {
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/login?notice=forbidden");
   }
 
   redirect("/?notice=signed-in");

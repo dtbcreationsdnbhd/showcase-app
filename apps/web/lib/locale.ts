@@ -14,6 +14,7 @@ const NAV = {
     whyUs: "WHY US",
     faq: "FAQ",
     startProject: "Start a Project",
+    login: "Login",
     getInTouch: "Get in touch with us",
     language: "Language",
     openMenu: "Open menu",
@@ -26,6 +27,7 @@ const NAV = {
     whyUs: "为什么选择我们",
     faq: "常见问题",
     startProject: "开启合作",
+    login: "登录",
     getInTouch: "联系我们",
     language: "语言",
     openMenu: "打开菜单",
@@ -50,6 +52,41 @@ export function isLocale(value: string | null | undefined): value is Locale {
 
 export function chromeCopy(locale: Locale) {
   return NAV[locale];
+}
+
+const LOGIN_PAGE = {
+  en: {
+    title: "Log in",
+    email: "Email",
+    password: "Password",
+    emailPlaceholder: "you@email.com",
+    passwordPlaceholder: "Enter your password",
+    remember: "Remember me",
+    notRobot: "I'm not a robot",
+    captchaRequired: "Confirm you're not a robot before logging in.",
+    captchaFailed: "Verification didn't pass. Try the checkbox again.",
+    invalid: "Email or password is incorrect.",
+    forbidden: "This account can't sign in here.",
+    submit: "Log in",
+  },
+  zh: {
+    title: "登录",
+    email: "邮箱",
+    password: "密码",
+    emailPlaceholder: "请输入邮箱",
+    passwordPlaceholder: "请输入密码",
+    remember: "记住我",
+    notRobot: "我不是机器人",
+    captchaRequired: "请先确认你不是机器人。",
+    captchaFailed: "验证没通过，请再勾一次。",
+    invalid: "邮箱或密码不正确。",
+    forbidden: "这个账号不能在这里登录。",
+    submit: "登录",
+  },
+} as const;
+
+export function loginCopy(locale: Locale) {
+  return LOGIN_PAGE[locale];
 }
 
 const HERO = {

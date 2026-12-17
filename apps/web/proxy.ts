@@ -1,12 +1,25 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, LOCALE_HEADER, PATHNAME_HEADER } from "@/lib/locale";
+import { roleOf } from "@/lib/roles";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 
 function isChinesePath(pathname: string): boolean {
   return pathname === "/zh" || pathname.startsWith("/zh/");
 }
 
-export function proxy(request: NextRequest) {
+function barePath(pathname: string): string {
+  const next = pathname.replace(/^\/zh(?=\/|$)/, "");
+  return next === "" ? "/" : next;
+}
+
+function strippedUrl(request: NextRequest): URL {
+  const url = request.nextUrl.clone();
+  url.pathname = barePath(url.pathname);
+  return url;
+}
+
+function localeResponse(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const chinese = isChinesePath(pathname);
   const requestHeaders = new Headers(request.headers);
@@ -26,11 +39,48 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-function strippedUrl(request: NextRequest): URL {
-  const url = request.nextUrl.clone();
-  const next = url.pathname.replace(/^\/zh(?=\/|$)/, "");
-  url.pathname = next === "" ? "/" : next;
-  return url;
+export async function proxy(request: NextRequest) {
+  let response = localeResponse(request);
+  let account: { email?: string | null; app_metadata?: unknown } | null = null;
+
+  try {
+    const { url, key } = getSupabaseEnv();
+    const supabase = createServerClient(url, key, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
+          });
+          response = localeResponse(request);
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+        },
+      },
+    });
+
+    const result = await supabase.auth.getUser();
+    account = result.data.user;
+  } catch {
+    return response;
+  }
+
+  const { pathname } = request.nextUrl;
+  if (barePath(pathname) === "/account" && roleOf(account) !== "user") {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = isChinesePath(pathname) ? "/zh/login" : "/login";
+    redirectUrl.search = "";
+    const redirect = NextResponse.redirect(redirectUrl);
+    response.cookies.getAll().forEach((cookie) => {
+      redirect.cookies.set(cookie);
+    });
+    return redirect;
+  }
+
+  return response;
 }
 
 export const config = {

@@ -21,7 +21,7 @@ import {
   type ServiceGroup,
 } from "@/lib/landing-nav";
 import { GOLD_RIM } from "@/lib/gold-theme";
-import { CJK_FONT, chromeCopy, navLabel, type Locale } from "@/lib/locale";
+import { CJK_FONT, chromeCopy, navLabel, withLocale, type Locale } from "@/lib/locale";
 import { localizeProject, type ShowcaseProject } from "@/lib/projects";
 import {
   MOBILE_BREAKPOINT,
@@ -472,6 +472,9 @@ export default function MobileMenu({
                 {navLabel(locale, link.hash)}
               </MenuLink>
             ))}
+            <MenuLink href={withLocale("/login", locale)} onClick={onClose}>
+              {chrome.login}
+            </MenuLink>
           </Box>
 
           <Box sx={{ mt: "36px" }} onClick={onClose}>

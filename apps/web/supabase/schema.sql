@@ -215,6 +215,21 @@
     for each row
     execute function public.touch_project_updated_at();
 
+  create or replace function public.is_admin()
+  returns boolean
+  language sql
+  stable
+  as $$
+    select case
+      when coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin' then true
+      when coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'user' then false
+      else split_part(coalesce(auth.jwt() ->> 'email', ''), '@', 2) = 'internal.invalid'
+    end;
+  $$;
+
+  revoke all on function public.is_admin() from public;
+  grant execute on function public.is_admin() to anon, authenticated, service_role;
+
   alter table public.staging_projects enable row level security;
   alter table public.production_projects enable row level security;
 
@@ -245,44 +260,44 @@
     on public.staging_projects
     for insert
     to authenticated
-    with check (true);
+    with check (public.is_admin());
 
   drop policy if exists "authenticated can insert production projects" on public.production_projects;
   create policy "authenticated can insert production projects"
     on public.production_projects
     for insert
     to authenticated
-    with check (true);
+    with check (public.is_admin());
 
   drop policy if exists "authenticated can update staging projects" on public.staging_projects;
   create policy "authenticated can update staging projects"
     on public.staging_projects
     for update
     to authenticated
-    using (true)
-    with check (true);
+    using (public.is_admin())
+    with check (public.is_admin());
 
   drop policy if exists "authenticated can update production projects" on public.production_projects;
   create policy "authenticated can update production projects"
     on public.production_projects
     for update
     to authenticated
-    using (true)
-    with check (true);
+    using (public.is_admin())
+    with check (public.is_admin());
 
   drop policy if exists "authenticated can delete staging projects" on public.staging_projects;
   create policy "authenticated can delete staging projects"
     on public.staging_projects
     for delete
     to authenticated
-    using (true);
+    using (public.is_admin());
 
   drop policy if exists "authenticated can delete production projects" on public.production_projects;
   create policy "authenticated can delete production projects"
     on public.production_projects
     for delete
     to authenticated
-    using (true);
+    using (public.is_admin());
 
   insert into storage.buckets (id, name, public, file_size_limit)
   values ('project-images', 'project-images', true, 52428800)
@@ -302,19 +317,19 @@
     on storage.objects
     for insert
     to authenticated
-    with check (bucket_id = 'project-images');
+    with check (bucket_id = 'project-images' and public.is_admin());
 
   drop policy if exists "authenticated can delete project images" on storage.objects;
   create policy "authenticated can delete project images"
     on storage.objects
     for delete
     to authenticated
-    using (bucket_id = 'project-images');
+    using (bucket_id = 'project-images' and public.is_admin());
 
   -- ---------------------------------------------------------------------------
   -- Contact form submissions
   -- Visitors may insert only. They cannot read, update, or delete rows.
-  -- Signed-in back-office users may select rows.
+  -- Admin accounts may select rows.
   -- ---------------------------------------------------------------------------
 
   create table if not exists public.staging_inquiries (
@@ -395,18 +410,18 @@
     on public.staging_inquiries
     for select
     to authenticated
-    using (true);
+    using (public.is_admin());
 
   drop policy if exists "authenticated can read production inquiries" on public.production_inquiries;
   create policy "authenticated can read production inquiries"
     on public.production_inquiries
     for select
     to authenticated
-    using (true);
+    using (public.is_admin());
 
   -- ---------------------------------------------------------------------------
   -- Contact icons (WhatsApp, Telegram, Facebook, Instagram)
-  -- Visitors may read the row. Signed-in back-office users may update it.
+  -- Visitors may read the row. Admin accounts may update it.
   -- ---------------------------------------------------------------------------
 
   create table if not exists public.staging_contact_links (
@@ -474,27 +489,64 @@
     on public.staging_contact_links
     for insert
     to authenticated
-    with check (true);
+    with check (public.is_admin());
 
   drop policy if exists "authenticated can insert production contact links" on public.production_contact_links;
   create policy "authenticated can insert production contact links"
     on public.production_contact_links
     for insert
     to authenticated
-    with check (true);
+    with check (public.is_admin());
 
   drop policy if exists "authenticated can update staging contact links" on public.staging_contact_links;
   create policy "authenticated can update staging contact links"
     on public.staging_contact_links
     for update
     to authenticated
-    using (true)
-    with check (true);
+    using (public.is_admin())
+    with check (public.is_admin());
 
   drop policy if exists "authenticated can update production contact links" on public.production_contact_links;
   create policy "authenticated can update production contact links"
     on public.production_contact_links
     for update
     to authenticated
-    using (true)
-    with check (true);
+    using (public.is_admin())
+    with check (public.is_admin());
+
+  -- New accounts: staff emails become admin, everyone else becomes user.
+  -- Existing staff emails are marked admin. An explicit role is left as-is on insert.
+  create or replace function public.assign_account_role()
+  returns trigger
+  language plpgsql
+  security definer
+  set search_path = public
+  as $$
+  begin
+    if coalesce(new.raw_app_meta_data ->> 'role', '') in ('admin', 'user') then
+      return new;
+    end if;
+
+    if split_part(coalesce(new.email, ''), '@', 2) = 'internal.invalid' then
+      new.raw_app_meta_data :=
+        coalesce(new.raw_app_meta_data, '{}'::jsonb) || jsonb_build_object('role', 'admin');
+    else
+      new.raw_app_meta_data :=
+        coalesce(new.raw_app_meta_data, '{}'::jsonb) || jsonb_build_object('role', 'user');
+    end if;
+
+    return new;
+  end;
+  $$;
+
+  drop trigger if exists assign_account_role on auth.users;
+  create trigger assign_account_role
+    before insert on auth.users
+    for each row
+    execute function public.assign_account_role();
+
+  update auth.users
+  set raw_app_meta_data =
+    coalesce(raw_app_meta_data, '{}'::jsonb) || jsonb_build_object('role', 'admin')
+  where split_part(coalesce(email, ''), '@', 2) = 'internal.invalid'
+    and coalesce(raw_app_meta_data ->> 'role', '') is distinct from 'admin';

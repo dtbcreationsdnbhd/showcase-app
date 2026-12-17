@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow_Semi_Condensed, Plus_Jakarta_Sans } from "next/font/google";
 import LocaleLoadingProvider from "@/components/landing/LocaleLoading";
-import SiteCursor from "@/components/landing/SiteCursor";
+import SiteCursorGate from "@/components/landing/SiteCursorGate";
 import { TelegramHrefProvider } from "@/components/landing/TelegramHref";
 import ThemeRegistry from "@/components/ThemeRegistry";
 import { listContactLinks, telegramHref } from "@/lib/contact-links";
@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <TelegramHrefProvider href={telegram}>{children}</TelegramHrefProvider>
           </LocaleLoadingProvider>
         </ThemeRegistry>
-        <SiteCursor />
+        <SiteCursorGate />
       </body>
     </html>
   );

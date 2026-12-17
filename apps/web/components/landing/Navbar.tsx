@@ -9,7 +9,14 @@ import { getLocale, getRequestPathname } from "@/lib/get-locale";
 import { GOLD_INK, goldButtonSx } from "@/lib/gold-theme";
 import { DESKTOP_NAV_LINKS } from "@/lib/landing-nav";
 import type { ShowcaseProject } from "@/lib/projects";
-import { CJK_FONT, chromeCopy, homeHashPrefix, navLabel, withLocale } from "@/lib/locale";
+import {
+  CJK_FONT,
+  chromeCopy,
+  homeHashPrefix,
+  navLabel,
+  stripLocale,
+  withLocale,
+} from "@/lib/locale";
 
 const latinHeaderFont = {
   fontFamily:
@@ -250,6 +257,45 @@ export default async function Navbar({
               </Box>
             );
           })}
+          <Box
+            component="a"
+            href={withLocale("/login", locale)}
+            aria-current={stripLocale(pathname) === "/login" ? "page" : undefined}
+            className="hover-grow-lg"
+            sx={{
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "center",
+              alignItems: "center",
+              py: "16px",
+              px: "20px",
+              height: 54,
+              boxSizing: "border-box",
+              textDecoration: "none",
+              cursor: "pointer",
+              flexShrink: 0,
+              "&:hover > span, &:focus-visible > span": { color: "#FFD866" },
+            }}
+          >
+            <Typography
+              component="span"
+              sx={{
+                ...headerFont,
+                fontSize: navFontSize,
+                lineHeight: navLineHeight,
+                textTransform: "uppercase",
+                color:
+                  stripLocale(pathname) === "/login"
+                    ? "#FFD866"
+                    : "rgba(255, 255, 255, 0.92)",
+                textShadow: "0 1px 10px rgba(60, 0, 24, 0.55)",
+                whiteSpace: "nowrap",
+                transition: "color 0.15s ease",
+              }}
+            >
+              {copy.login}
+            </Typography>
+          </Box>
         </Box>
 
         <Box
