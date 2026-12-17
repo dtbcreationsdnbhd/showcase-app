@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import OfficeShell from "@/components/office/OfficeShell";
+import { roleOf } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function OfficeLayout({
@@ -13,8 +14,8 @@ export default async function OfficeLayout({
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect("/login");
+  if (roleOf(user) !== "admin") {
+    redirect(user ? "/login?notice=forbidden" : "/login");
   }
 
   return <OfficeShell>{children}</OfficeShell>;

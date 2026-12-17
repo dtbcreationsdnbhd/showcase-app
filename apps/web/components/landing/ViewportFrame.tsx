@@ -7,11 +7,14 @@ import { FORCE_DESKTOP_STAGE } from "@/lib/landing-layout-mobile";
 export default function ViewportFrame({
   desktop,
   mobile,
+  waitForViewport = false,
 }: {
   desktop: ReactNode;
   mobile: ReactNode;
+  /** Skip the first paint until the phone/desktop choice is known. */
+  waitForViewport?: boolean;
 }) {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState<boolean | null>(waitForViewport ? null : false);
 
   useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
@@ -21,6 +24,7 @@ export default function ViewportFrame({
     return () => query.removeEventListener("change", apply);
   }, []);
 
+  if (isMobile === null) return null;
   if (FORCE_DESKTOP_STAGE) return desktop;
   return isMobile ? mobile : desktop;
 }

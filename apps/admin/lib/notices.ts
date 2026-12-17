@@ -25,5 +25,13 @@ export function noticeFromParam(value: string | undefined): AuthNotice | null {
     };
   }
 
+  if (value === "forbidden") {
+    return {
+      id: "forbidden",
+      message: "This account can't sign in to the admin site",
+      tone: "error",
+    };
+  }
+
   return null;
 }
