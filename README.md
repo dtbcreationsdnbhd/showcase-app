@@ -64,9 +64,13 @@ Create the first account once:
 4. Turn on **Auto Confirm** (this address cannot receive a confirmation email).
 5. **Authentication** → **Providers** → **Email**: turn off public sign-ups so visitors cannot register.
 
-To add another person later, create `theirname@internal.invalid` the same way. The login code does not need a change.
+To add someone later, sign in to the admin site and open **Users**. Choose Admin (a username for this site) or User (an email for the website). That page calls Supabase with the service role key, which only the admin server should have:
 
-No new tables and no service role key.
+```
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+```
+
+Put it in `apps/admin/.env` and in the admin Vercel project's environment variables. Do not prefix it with `NEXT_PUBLIC_`. Leave public sign-ups turned off.
 
 ### Database
 
@@ -108,7 +112,7 @@ Visitors can read projects and contact links, and can insert an inquiry. They ca
 Create a **second** Vercel project from the same repo:
 
 - Root Directory: `apps/admin`
-- Environment variables (Production and Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (same values as web)
+- Environment variables (Production and Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (same values as web), and `SUPABASE_SERVICE_ROLE_KEY` (server only, for creating accounts)
 - `NEXT_PUBLIC_PROJECT_TABLE`: `production_projects` on Production, `staging_projects` on Preview
 
 ## Repo layout
