@@ -1,6 +1,7 @@
 import { emailToUsername } from "./auth";
 import { roleOf } from "./roles";
 import { createServiceClient } from "./supabase/service";
+import { USER_PAGE_SIZE, isUserPageSize } from "./user-filters";
 
 export type AccountRow = {
   id: string;
@@ -32,6 +33,27 @@ export function accountTableRows(users: ListedUser[]): AccountRow[] {
       if (left.createdAt === right.createdAt) return left.login.localeCompare(right.login);
       return left.createdAt < right.createdAt ? 1 : -1;
     });
+}
+
+export function pageAccounts(
+  rows: AccountRow[],
+  { query, page, pageSize }: { query: string; page: number; pageSize: number },
+) {
+  const needle = query.trim().toLowerCase();
+  const matched = needle
+    ? rows.filter((row) => row.login.toLowerCase().includes(needle))
+    : rows;
+  const size = isUserPageSize(pageSize) ? pageSize : USER_PAGE_SIZE;
+  const pageCount = Math.max(1, Math.ceil(matched.length / size));
+  const safePage = Math.min(Math.max(1, page), pageCount);
+  const start = (safePage - 1) * size;
+
+  return {
+    rows: matched.slice(start, start + size),
+    total: matched.length,
+    page: safePage,
+    pageSize: size,
+  };
 }
 
 const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

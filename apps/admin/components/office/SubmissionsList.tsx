@@ -5,8 +5,9 @@ import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
-import type { Submission } from "@/lib/mock-test";
-import { formatProjectDate } from "@/lib/projects";
+import { formatProjectDate } from "@/lib/format-date";
+import type { Submission } from "@/lib/mock-test-rules";
+import { canvas, cardBorder, cornerRadius } from "@/lib/ui";
 
 export default function SubmissionsList({ submissions }: { submissions: Submission[] }) {
   if (submissions.length === 0) {
@@ -25,8 +26,8 @@ export default function SubmissionsList({ submissions }: { submissions: Submissi
           disableGutters
           elevation={0}
           sx={{
-            border: "1px solid #E6E1F2",
-            borderRadius: "12px !important",
+            border: cardBorder,
+            borderRadius: `${cornerRadius} !important`,
             "&::before": { display: "none" },
           }}
         >
@@ -46,7 +47,7 @@ export default function SubmissionsList({ submissions }: { submissions: Submissi
                 </Typography>
                 <Typography
                   variant="body2"
-                  sx={{ mt: 0.75, px: 1.5, py: 1, borderRadius: "8px", bgcolor: "#FAF8FF", whiteSpace: "pre-wrap" }}
+                  sx={{ mt: 0.75, px: 1.5, py: 1, borderRadius: cornerRadius, bgcolor: canvas, border: cardBorder, whiteSpace: "pre-wrap" }}
                 >
                   {item.answer}
                 </Typography>

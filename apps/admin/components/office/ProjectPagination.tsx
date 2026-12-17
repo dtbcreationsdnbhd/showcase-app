@@ -38,7 +38,7 @@ export default function ProjectPagination({
         push(projectPageHref(1, query, Number(event.target.value)));
       }}
       rowsPerPageOptions={[...PROJECT_PAGE_SIZES]}
-      sx={{ px: 4 }}
+      sx={{ px: 2 }}
     />
   );
 }

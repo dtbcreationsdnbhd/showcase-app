@@ -9,7 +9,7 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
 import { isVideoUrl } from "@/lib/project-media";
-import { cornerRadius } from "@/lib/ui";
+import { canvas, cornerRadius, focusRing, iconButtonSx, ink, wash } from "@/lib/ui";
 
 export default function ProjectPhotosButton({
   name,
@@ -47,14 +47,13 @@ export default function ProjectPhotosButton({
           minWidth: 0,
           px: 0.5,
           py: 0.25,
-          color: "#7B61FF",
+          color: ink,
           fontSize: 14,
           fontWeight: 600,
-          "&:hover": { bgcolor: "#F4F1FB" },
-          "&.Mui-focusVisible": {
-            outline: "2px solid #7B61FF",
-            outlineOffset: 2,
-          },
+          textDecoration: "underline",
+          textUnderlineOffset: 3,
+          "&:hover": { bgcolor: wash, textDecoration: "underline" },
+          "&.Mui-focusVisible": focusRing,
         }}
       >
         View
@@ -90,12 +89,7 @@ export default function ProjectPhotosButton({
           <IconButton
             aria-label="Close"
             onClick={close}
-            sx={{
-              width: 36,
-              height: 36,
-              color: "text.primary",
-              "&:hover": { bgcolor: "#F4F1FB" },
-            }}
+            sx={iconButtonSx}
           >
             <CloseIcon />
           </IconButton>
@@ -109,7 +103,7 @@ export default function ProjectPhotosButton({
               height: 320,
               overflow: "hidden",
               borderRadius: cornerRadius,
-              bgcolor: "#F4F1FB",
+              bgcolor: canvas,
             }}
           >
             {current && isVideoUrl(current) ? (
@@ -168,8 +162,8 @@ export default function ProjectPhotosButton({
                     overflow: "hidden",
                     borderRadius: cornerRadius,
                     border: "2px solid",
-                    borderColor: itemIndex === index ? "#7B61FF" : "transparent",
-                    bgcolor: "#F4F1FB",
+                    borderColor: itemIndex === index ? ink : "transparent",
+                    bgcolor: canvas,
                     cursor: "pointer",
                   }}
                 >

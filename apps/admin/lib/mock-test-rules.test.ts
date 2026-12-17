@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanQuestionPrompt, groupSubmissions } from "./mock-test-rules.ts";
+import { cleanQuestionPrompt, filterSubmissions, groupSubmissions, type Submission } from "./mock-test-rules.ts";
 
 test("a question prompt is trimmed", () => {
   assert.deepEqual(cleanQuestionPrompt("  What is HTTP?  "), { ok: true, prompt: "What is HTTP?" });
@@ -61,4 +61,23 @@ test("answers are grouped per submit in question order, newest submission first"
 
 test("no answers means no groups", () => {
   assert.deepEqual(groupSubmissions(questions, [], new Map()), []);
+});
+
+function submission(login: string): Submission {
+  return { attemptId: login, userId: login, login, submittedAt: "", items: [] };
+}
+
+test("searching answers matches part of the account, ignoring case", () => {
+  const list = [submission("kanglin@mdigitalmkt.com"), submission("ada@example.com")];
+
+  assert.deepEqual(
+    filterSubmissions(list, "  KANG ").map((item) => item.login),
+    ["kanglin@mdigitalmkt.com"],
+  );
+});
+
+test("a blank answer search keeps every submission", () => {
+  const list = [submission("a"), submission("b")];
+
+  assert.equal(filterSubmissions(list, " ").length, 2);
 });

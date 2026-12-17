@@ -5,6 +5,8 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import { useState, type ReactNode } from "react";
 
+import { cardBorder } from "@/lib/ui";
+
 type TabId = "questions" | "answers";
 
 export default function MockTestTabs({
@@ -24,10 +26,10 @@ export default function MockTestTabs({
         value={tab}
         onChange={(_, next: TabId) => setTab(next)}
         aria-label="Mock test sections"
-        sx={{ mb: 2.5, borderBottom: "1px solid #E4E0EE" }}
+        sx={{ mb: 2.5, borderBottom: cardBorder }}
       >
-        <Tab value="questions" label="Questions" id="mock-test-tab-questions" aria-controls="mock-test-panel-questions" sx={{ textTransform: "none", fontWeight: 600 }} />
-        <Tab value="answers" label={`Answers (${answerCount})`} id="mock-test-tab-answers" aria-controls="mock-test-panel-answers" sx={{ textTransform: "none", fontWeight: 600 }} />
+        <Tab value="questions" label="Questions" id="mock-test-tab-questions" aria-controls="mock-test-panel-questions" />
+        <Tab value="answers" label={`Answers (${answerCount})`} id="mock-test-tab-answers" aria-controls="mock-test-panel-answers" />
       </Tabs>
       <Box role="tabpanel" id="mock-test-panel-questions" aria-labelledby="mock-test-tab-questions" hidden={tab !== "questions"}>
         {questions}

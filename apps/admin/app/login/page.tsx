@@ -5,8 +5,9 @@ import Typography from "@mui/material/Typography";
 import { signIn } from "@/app/login/actions";
 import LoginFields, { SignInButton } from "@/app/login/login-fields";
 import AuthNoticeBanner from "@/components/AuthNoticeBanner";
+import BrandMark from "@/components/BrandMark";
 import { noticeFromParam } from "@/lib/notices";
-import { cardShadow, cornerRadius } from "@/lib/ui";
+import { cardBorder, cornerRadius, popoverShadow } from "@/lib/ui";
 
 export default async function LoginPage({
   searchParams,
@@ -41,14 +42,16 @@ export default async function LoginPage({
           width: "100%",
           maxWidth: 400,
           borderRadius: cornerRadius,
+          border: cardBorder,
           px: 4,
-          py: 4,
-          boxShadow: cardShadow,
+          py: 4.5,
+          boxShadow: popoverShadow,
         }}
       >
-        <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
-          Show Case Back Office
-        </Typography>
+        <Box sx={{ mb: 3 }}>
+          <BrandMark height={32} priority />
+        </Box>
+        <Typography variant="h5">Viseconnect Back Office</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
           Sign in to continue
         </Typography>

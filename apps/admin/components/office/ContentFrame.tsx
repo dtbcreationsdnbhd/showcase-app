@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 
-import { cardShadow, cornerRadius } from "@/lib/ui";
+import { cardBorder, cardShadow, cornerRadius } from "@/lib/ui";
 
 export default function ContentFrame({
   header,
@@ -25,6 +25,7 @@ export default function ContentFrame({
         flexDirection: "column",
         overflow: "hidden",
         borderRadius: cornerRadius,
+        border: cardBorder,
         boxShadow: cardShadow,
       }}
     >
@@ -32,9 +33,9 @@ export default function ContentFrame({
         <Box
           sx={{
             flexShrink: 0,
-            px: 4,
-            pt: 4,
-            pb: 3,
+            px: 3,
+            pt: 3,
+            pb: flush ? 2.5 : 2,
           }}
         >
           {header}
@@ -49,7 +50,7 @@ export default function ContentFrame({
           overflow: flush ? "hidden" : "auto",
           px: flush ? 0 : 3,
           pb: flush ? 0 : 3,
-          pt: flush ? 0 : header ? 2 : 1,
+          pt: flush ? 0 : header ? 1 : 3,
         }}
       >
         {children}

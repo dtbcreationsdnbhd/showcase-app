@@ -13,7 +13,7 @@ import { useState, useTransition } from "react";
 
 import { deleteAccount } from "@/app/(office)/users/actions";
 import NoticeSnackbar, { type AuthNotice } from "@/components/NoticeSnackbar";
-import { cornerRadius } from "@/lib/ui";
+import { cornerRadius, rowDangerActionSx } from "@/lib/ui";
 
 export default function DeleteUserButton({ id, login }: { id: string; login: string }) {
   const router = useRouter();
@@ -55,16 +55,7 @@ export default function DeleteUserButton({ id, login }: { id: string; login: str
           setError(null);
           setOpen(true);
         }}
-        sx={{
-          width: 44,
-          height: 44,
-          color: "#2A2A2A",
-          "&:hover": { bgcolor: "#F4F1FB" },
-          "&.Mui-focusVisible": {
-            outline: "2px solid #7B61FF",
-            outlineOffset: 2,
-          },
-        }}
+        sx={rowDangerActionSx}
       >
         <DeleteOutlinedIcon sx={{ fontSize: 18 }} />
       </IconButton>
@@ -80,7 +71,7 @@ export default function DeleteUserButton({ id, login }: { id: string; login: str
         }}
       >
         <Box sx={{ px: 3, pt: 3, pb: 1 }}>
-          <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
+          <Typography variant="h6">
             Confirm delete
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

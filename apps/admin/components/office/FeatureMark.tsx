@@ -1,10 +1,11 @@
 import Box from "@mui/material/Box";
 
 import type { FeatureIconName } from "@/lib/project-sheet";
+import { ink } from "@/lib/ui";
 
 export default function FeatureMark({
   name,
-  color = "#171717",
+  color = ink,
 }: {
   name: FeatureIconName;
   color?: string;

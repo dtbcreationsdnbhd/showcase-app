@@ -13,10 +13,10 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 
-import { addQuestion, deleteQuestion } from "@/app/(office)/mock-test/actions";
+import { addQuestion, deleteQuestion } from "@/app/(office)/review/actions";
 import NoticeSnackbar, { type AuthNotice } from "@/components/NoticeSnackbar";
 import type { TestQuestion } from "@/lib/mock-test";
-import { cornerRadius } from "@/lib/ui";
+import { canvas, cardBorder, cornerRadius, rowDangerActionSx } from "@/lib/ui";
 
 function AddButton() {
   const { pending } = useFormStatus();
@@ -107,9 +107,9 @@ export default function QuestionManager({ questions }: { questions: TestQuestion
                 pl: 2,
                 pr: 0.5,
                 py: 0.5,
-                borderRadius: "12px",
-                border: "1px solid #E6E1F2",
-                bgcolor: "#FAF8FF",
+                borderRadius: cornerRadius,
+                border: cardBorder,
+                bgcolor: canvas,
               }}
             >
               <Typography sx={{ flex: 1, py: 1.25, fontSize: 14, whiteSpace: "pre-wrap" }}>
@@ -124,7 +124,7 @@ export default function QuestionManager({ questions }: { questions: TestQuestion
                   setError(null);
                   setTarget(question);
                 }}
-                sx={{ width: 40, height: 40, color: "#2A2A2A", "&:hover": { bgcolor: "#F4F1FB" } }}
+                sx={{ ...rowDangerActionSx, width: 36, height: 36, mt: 0.25 }}
               >
                 <DeleteOutlinedIcon sx={{ fontSize: 18 }} />
               </IconButton>
@@ -141,7 +141,7 @@ export default function QuestionManager({ questions }: { questions: TestQuestion
         slotProps={{ paper: { sx: { borderRadius: cornerRadius } } }}
       >
         <Box sx={{ px: 3, pt: 3, pb: 1 }}>
-          <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
+          <Typography variant="h6">
             Delete question
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

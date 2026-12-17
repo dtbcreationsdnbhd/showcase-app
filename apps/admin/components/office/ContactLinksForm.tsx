@@ -12,7 +12,7 @@ import { useFormStatus } from "react-dom";
 import NoticeSnackbar, { type AuthNotice } from "@/components/NoticeSnackbar";
 import { saveContactLinks } from "@/app/(office)/contact/actions";
 import type { ContactLink, ContactLinkId } from "@/lib/contact-links";
-import { cornerRadius } from "@/lib/ui";
+import { canvas, cardBorder, cornerRadius } from "@/lib/ui";
 
 const BRAND: Record<ContactLinkId, { background: string; mark: ReactNode }> = {
   whatsapp: {
@@ -82,10 +82,10 @@ export default function ContactLinksForm({ links }: { links: ContactLink[] }) {
                 display: "flex",
                 flexDirection: "column",
                 gap: 1.5,
-                p: 2,
-                borderRadius: "12px",
-                border: "1px solid #E6E1F2",
-                bgcolor: "#FAF8FF",
+                p: 2.5,
+                borderRadius: cornerRadius,
+                border: cardBorder,
+                bgcolor: canvas,
               }}
             >
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
@@ -127,12 +127,6 @@ export default function ContactLinksForm({ links }: { links: ContactLink[] }) {
                 size="small"
                 fullWidth
                 aria-label={`${link.label} link`}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: cornerRadius,
-                    bgcolor: "#fff",
-                  },
-                }}
               />
             </Box>
           ))}

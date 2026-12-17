@@ -41,7 +41,7 @@ export default function CreateUserButton() {
         }}
         sx={{ minWidth: 112, px: 3 }}
       >
-        Create user
+        Create
       </Button>
       <CreateUserDialog
         key={session}
@@ -106,7 +106,7 @@ function CreateUserDialog({
         }}
       >
         <Box sx={{ px: 3, pt: 3, pb: 1 }}>
-          <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
+          <Typography variant="h6">
             Create user
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

@@ -37,7 +37,7 @@ export async function addQuestion(formData: FormData): Promise<ActionResult> {
     .insert({ prompt: cleaned.prompt, sort_order: (last?.sort_order ?? 0) + 1 });
   if (error) return { ok: false, message: "Could not add this question." };
 
-  revalidatePath("/mock-test");
+  revalidatePath("/review");
   return { ok: true, message: "Question added" };
 }
 
@@ -48,6 +48,6 @@ export async function deleteQuestion(id: string): Promise<ActionResult> {
   const { error } = await supabase.from(mockTestTable("questions")).delete().eq("id", id);
   if (error) return { ok: false, message: "Could not delete this question." };
 
-  revalidatePath("/mock-test");
+  revalidatePath("/review");
   return { ok: true, message: "Question deleted" };
 }

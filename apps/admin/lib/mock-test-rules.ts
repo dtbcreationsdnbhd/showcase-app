@@ -22,6 +22,12 @@ export type Submission = {
   items: { questionId: string; prompt: string; answer: string }[];
 };
 
+export function filterSubmissions(submissions: Submission[], query: string) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return submissions;
+  return submissions.filter((submission) => submission.login.toLowerCase().includes(needle));
+}
+
 export function cleanQuestionPrompt(
   value: string,
 ): { ok: true; prompt: string } | { ok: false; message: string } {

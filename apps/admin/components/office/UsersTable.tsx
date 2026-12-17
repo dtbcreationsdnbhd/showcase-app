@@ -9,18 +9,21 @@ import Typography from "@mui/material/Typography";
 import DeleteUserButton from "@/components/office/DeleteUserButton";
 import type { AccountRow } from "@/lib/accounts";
 import { formatProjectDate } from "@/lib/projects";
+import {
+  cardBorder,
+  emptyStateSx,
+  ink,
+  muted,
+  tableFrameSx,
+  tableHeaderBarSx,
+  wash,
+} from "@/lib/ui";
 
 const columns = ["Account", "Role", "Created At", "Action"] as const;
 
 const tableSx = {
   width: "100%",
   tableLayout: "fixed" as const,
-};
-
-const headerCellSx = {
-  fontWeight: 700,
-  color: "#171717",
-  borderBottomColor: "#E4E0EE",
 };
 
 const scrollGutterSx = {
@@ -37,31 +40,21 @@ export default function UsersTable({
 }) {
   if (rows.length === 0) {
     return (
-      <Typography variant="body2" color="text.secondary" sx={{ px: 4, py: 3 }}>
+      <Typography variant="body2" color="text.secondary" sx={emptyStateSx}>
         {emptyLabel}
       </Typography>
     );
   }
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        minHeight: 0,
-        flex: 1,
-        flexDirection: "column",
-        pl: 4,
-        pr: 1,
-        pt: 3,
-      }}
-    >
-      <Box sx={scrollGutterSx}>
+    <Box sx={tableFrameSx}>
+      <Box sx={{ ...scrollGutterSx, ...tableHeaderBarSx }}>
         <Table aria-hidden sx={tableSx}>
           <Cols />
           <TableHead>
             <TableRow>
               {columns.map((label) => (
-                <TableCell key={label} sx={headerCellSx}>
+                <TableCell key={label}>
                   {label}
                 </TableCell>
               ))}
@@ -75,9 +68,29 @@ export default function UsersTable({
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell>{row.login}</TableCell>
-                <TableCell>{row.role}</TableCell>
-                <TableCell>{row.createdAt ? formatProjectDate(row.createdAt) : "—"}</TableCell>
+                <TableCell sx={{ fontWeight: 500 }}>{row.login}</TableCell>
+                <TableCell>
+                  <Box
+                    component="span"
+                    sx={{
+                      display: "inline-block",
+                      px: 1,
+                      borderRadius: "999px",
+                      border: cardBorder,
+                      bgcolor: row.role === "Admin" ? ink : wash,
+                      color: row.role === "Admin" ? "#fff" : ink,
+                      borderColor: row.role === "Admin" ? ink : undefined,
+                      fontSize: 12,
+                      fontWeight: 500,
+                      lineHeight: "22px",
+                    }}
+                  >
+                    {row.role}
+                  </Box>
+                </TableCell>
+                <TableCell sx={{ color: muted }}>
+                  {row.createdAt ? formatProjectDate(row.createdAt) : "—"}
+                </TableCell>
                 <TableCell>
                   <DeleteUserButton id={row.id} login={row.login} />
                 </TableCell>

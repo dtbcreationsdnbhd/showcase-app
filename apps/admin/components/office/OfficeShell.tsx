@@ -13,9 +13,7 @@ export default function OfficeShell({
       sx={{
         display: "flex",
         height: "100dvh",
-        gap: 2,
         bgcolor: "background.default",
-        p: 2,
         color: "text.primary",
       }}
     >
@@ -26,11 +24,22 @@ export default function OfficeShell({
           minWidth: 0,
           flex: 1,
           flexDirection: "column",
-          gap: 2,
         }}
       >
         <TopBar />
-        {children}
+        <Box
+          component="main"
+          sx={{
+            display: "flex",
+            minHeight: 0,
+            flex: 1,
+            flexDirection: "column",
+            gap: 2,
+            p: 3,
+          }}
+        >
+          {children}
+        </Box>
       </Box>
     </Box>
   );

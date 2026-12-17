@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { accountTableRows, deleteAccountDecision } from "./accounts.ts";
+import { accountTableRows, deleteAccountDecision, pageAccounts, type AccountRow } from "./accounts.ts";
 
 test("a staff email is listed by username as Admin", () => {
   const [row] = accountTableRows([
@@ -89,4 +89,56 @@ test("a missing sign-in cannot delete an account", () => {
 
 test("a blank account id cannot be deleted", () => {
   assert.equal(deleteAccountDecision(SELF_ID, "").ok, false);
+});
+
+function accounts(count: number): AccountRow[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: String(index + 1),
+    login: `user${index + 1}`,
+    role: "User" as const,
+    createdAt: "",
+  }));
+}
+
+test("searching matches part of the account, ignoring case", () => {
+  const rows: AccountRow[] = [
+    { id: "1", login: "kanglin@mdigitalmkt.com", role: "User", createdAt: "" },
+    { id: "2", login: "admin01", role: "Admin", createdAt: "" },
+  ];
+
+  const result = pageAccounts(rows, { query: "  KANG ", page: 1, pageSize: 10 });
+
+  assert.deepEqual(result.rows.map((row) => row.id), ["1"]);
+  assert.equal(result.total, 1);
+});
+
+test("a blank search lists every account", () => {
+  assert.equal(pageAccounts(accounts(3), { query: "", page: 1, pageSize: 10 }).total, 3);
+});
+
+test("the second page holds the accounts after the first page", () => {
+  const result = pageAccounts(accounts(12), { query: "", page: 2, pageSize: 10 });
+
+  assert.deepEqual(result.rows.map((row) => row.login), ["user11", "user12"]);
+  assert.equal(result.page, 2);
+  assert.equal(result.total, 12);
+});
+
+test("a page past the end falls back to the last page", () => {
+  const result = pageAccounts(accounts(12), { query: "", page: 9, pageSize: 10 });
+
+  assert.equal(result.page, 2);
+  assert.equal(result.rows.length, 2);
+});
+
+test("an unsupported page size falls back to the default", () => {
+  assert.equal(pageAccounts(accounts(30), { query: "", page: 1, pageSize: 7 }).pageSize, 10);
+});
+
+test("no match still reports page one", () => {
+  const result = pageAccounts(accounts(3), { query: "nobody", page: 4, pageSize: 10 });
+
+  assert.equal(result.page, 1);
+  assert.equal(result.total, 0);
+  assert.deepEqual(result.rows, []);
 });
