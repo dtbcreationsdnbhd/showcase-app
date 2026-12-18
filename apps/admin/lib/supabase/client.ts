@@ -1,8 +1,8 @@
 import { createBrowserClient } from "@supabase/ssr";
 
-import { getSupabaseEnv } from "@/lib/supabase/env";
+import { authCookieOptions, getSupabaseEnv } from "@/lib/supabase/env";
 
 export function createClient() {
   const { url, key } = getSupabaseEnv();
-  return createBrowserClient(url, key);
+  return createBrowserClient(url, key, { cookieOptions: authCookieOptions });
 }

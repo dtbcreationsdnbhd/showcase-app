@@ -4,6 +4,8 @@ import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import IconButton from "@mui/material/IconButton";
 import Link from "next/link";
 
+import { rowActionSx } from "@/lib/ui";
+
 export default function ProjectDetailsButton({
   id,
   name,
@@ -16,16 +18,7 @@ export default function ProjectDetailsButton({
       component={Link}
       href={`/projects/${id}`}
       aria-label={`View details for ${name}`}
-      sx={{
-        width: 32,
-        height: 32,
-        color: "#2A2A2A",
-        "&:hover": { bgcolor: "#F4F1FB" },
-        "&.Mui-focusVisible": {
-          outline: "2px solid #7B61FF",
-          outlineOffset: 2,
-        },
-      }}
+      sx={rowActionSx}
     >
       <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
     </IconButton>

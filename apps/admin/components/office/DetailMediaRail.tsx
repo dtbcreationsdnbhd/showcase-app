@@ -7,6 +7,7 @@ import IconButton from "@mui/material/IconButton";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { isVideoUrl } from "@/lib/project-media";
+import { cardBorder, ink, scrim, wash } from "@/lib/ui";
 
 const VISIBLE = 4;
 const GAP = 12;
@@ -122,7 +123,7 @@ function DetailCard({ url, label }: { url: string; label: string }) {
           display: "inline-flex",
           alignItems: "center",
           borderRadius: "999px",
-          bgcolor: "rgba(23, 23, 23, 0.72)",
+          bgcolor: scrim,
           color: "#fff",
           fontSize: 11,
           fontWeight: 600,
@@ -156,10 +157,11 @@ function RailArrow({
         flexShrink: 0,
         width: 36,
         height: 36,
-        border: "1px solid #E6E1F2",
+        border: cardBorder,
         borderRadius: "50%",
-        color: "#171717",
-        "&:hover": { bgcolor: "#F4F1FB" },
+        bgcolor: "#fff",
+        color: ink,
+        "&:hover": { bgcolor: wash },
         "&.Mui-disabled": { opacity: 0.35 },
       }}
     >

@@ -24,11 +24,9 @@ const PAGE_BG = {
   backgroundAttachment: "fixed",
 } as const;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
-  const copy = loginCopy(locale);
-  return { title: `${copy.title} · VISECONNECT` };
-}
+export const metadata: Metadata = {
+  title: "VISECONNECT",
+};
 
 export default async function LoginPage() {
   const locale = await getLocale();

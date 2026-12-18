@@ -15,6 +15,15 @@ import { projectCategoryLabel } from "@/lib/project-categories";
 import { isVideoUrl } from "@/lib/project-media";
 import { FEATURE_ICON_LABELS } from "@/lib/project-sheet";
 import { formatProjectDate, getProject, type ShowcaseProject } from "@/lib/projects";
+import {
+  canvas,
+  cardBorder,
+  cornerRadius,
+  ink,
+  muted,
+  scrim,
+  wash,
+} from "@/lib/ui";
 
 export default async function ProjectDetailPage({
   params,
@@ -29,7 +38,7 @@ export default async function ProjectDetailPage({
     <ContentFrame
       header={
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
             <Link
               href="/projects"
               aria-label="Back to projects"
@@ -42,16 +51,17 @@ export default async function ProjectDetailPage({
                   justifyContent: "center",
                   width: 36,
                   height: 36,
-                  borderRadius: "8px",
-                  color: "#171717",
-                  "&:hover": { bgcolor: "#F4F1FB" },
+                  borderRadius: cornerRadius,
+                  border: cardBorder,
+                  color: ink,
+                  "&:hover": { bgcolor: wash },
                 }}
               >
                 <ArrowBackIcon sx={{ fontSize: 20 }} />
               </Box>
             </Link>
             <Box sx={{ minWidth: 0 }}>
-              <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
+              <Typography variant="h5" noWrap>
                 {project?.name ?? "Project"}
               </Typography>
             </Box>
@@ -149,7 +159,8 @@ function ProjectSheet({ project }: { project: ShowcaseProject }) {
                   minWidth: 0,
                   px: 1.25,
                   py: 1,
-                  borderRadius: "8px",
+                  borderRadius: cornerRadius,
+                  border: cardBorder,
                   bgcolor: "#fff",
                 }}
               >
@@ -160,11 +171,11 @@ function ProjectSheet({ project }: { project: ShowcaseProject }) {
                     width: 36,
                     height: 36,
                     flexShrink: 0,
-                    borderRadius: "8px",
-                    bgcolor: "#F7F5FC",
+                    borderRadius: cornerRadius,
+                    bgcolor: wash,
                   }}
                 >
-                  <FeatureMark name={feature.icon} color="#6A52F0" />
+                  <FeatureMark name={feature.icon} color={ink} />
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
                   <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>
@@ -258,8 +269,8 @@ function PhotoCard({ url, label }: { url: string; label: string }) {
     maxHeight: 560,
     width: "auto",
     height: "auto",
-    borderRadius: "8px",
-    bgcolor: "#111",
+    borderRadius: cornerRadius,
+    bgcolor: ink,
     display: "block",
   };
 
@@ -280,7 +291,7 @@ function PhotoCard({ url, label }: { url: string; label: string }) {
           display: "inline-flex",
           alignItems: "center",
           borderRadius: "999px",
-          bgcolor: "rgba(23, 23, 23, 0.72)",
+          bgcolor: scrim,
           color: "#fff",
           fontSize: 11,
           fontWeight: 600,
@@ -308,14 +319,14 @@ function Section({
         display: "flex",
         flexDirection: "column",
         gap: 2,
-        p: 2,
-        border: "1px solid #E7E2F0",
-        borderRadius: "8px",
-        bgcolor: "#F7F5FC",
+        p: 2.5,
+        border: cardBorder,
+        borderRadius: cornerRadius,
+        bgcolor: canvas,
       }}
     >
       <Box>
-        <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>{title}</Typography>
+        <Typography sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>{title}</Typography>
         {hint ? (
           <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
             {hint}
@@ -349,7 +360,8 @@ function InfoCell({ label, children }: { label: string; children: ReactNode }) {
         minWidth: 0,
         px: 1.5,
         py: 1.25,
-        borderRadius: "8px",
+        borderRadius: cornerRadius,
+        border: cardBorder,
         bgcolor: "#fff",
       }}
     >
@@ -357,10 +369,10 @@ function InfoCell({ label, children }: { label: string; children: ReactNode }) {
         sx={{
           mb: 0.75,
           fontSize: 11,
-          fontWeight: 700,
+          fontWeight: 600,
           letterSpacing: "0.08em",
           textTransform: "uppercase",
-          color: "#7B61FF",
+          color: muted,
         }}
       >
         {label}

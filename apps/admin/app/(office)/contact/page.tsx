@@ -12,7 +12,7 @@ export default async function ContactPage() {
     <ContentFrame
       header={
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
+          <Typography variant="h5">
             Contact
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>

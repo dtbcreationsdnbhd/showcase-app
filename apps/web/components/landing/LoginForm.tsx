@@ -83,7 +83,7 @@ export default function LoginForm({
     try {
       const result = await signInAccount({ email, password, token, remember });
       if (result === "ok") {
-        window.location.assign(withLocale("/account", locale));
+        window.location.assign(withLocale("/review", locale));
         return;
       }
       message =

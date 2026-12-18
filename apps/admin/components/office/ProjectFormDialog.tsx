@@ -35,7 +35,18 @@ import {
 } from "@/lib/project-media";
 import { uploadProjectFiles } from "@/lib/upload-project-media";
 import type { ShowcaseProject } from "@/lib/projects";
-import { cornerRadius } from "@/lib/ui";
+import {
+  canvas,
+  cardBorder,
+  cornerRadius,
+  faint,
+  ink,
+  line,
+  muted,
+  scrim,
+  subtle,
+  wash,
+} from "@/lib/ui";
 
 const MAIN_MEDIA_HINT =
   "Recommended 1200 × 1800 px, portrait 2:3. The card crops the photo to fill the frame, so keep the subject toward the top.";
@@ -143,7 +154,7 @@ export default function ProjectFormDialog(props: ProjectFormDialogProps) {
         }}
       >
         <Box sx={{ flexShrink: 0, px: 3, pt: 3, pb: 1 }}>
-          <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
+          <Typography variant="h5">
             {title}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
@@ -587,14 +598,14 @@ function FormSection({
         display: "flex",
         flexDirection: "column",
         gap: 2,
-        p: 2,
-        border: "1px solid #E7E2F0",
+        p: 2.5,
+        border: cardBorder,
         borderRadius: cornerRadius,
-        bgcolor: "#F7F5FC",
+        bgcolor: canvas,
       }}
     >
       <Box>
-        <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>
+        <Typography sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>
           {title}
         </Typography>
         {hint ? (
@@ -926,8 +937,10 @@ function ImageField({
           py: 2,
           borderRadius: cornerRadius,
           border: "1.5px dashed",
-          borderColor: dragging ? "primary.main" : "#C4B6FF",
-          bgcolor: dragging ? "#E6E0FF" : "#F4F1FB",
+          borderColor: dragging ? ink : faint,
+          bgcolor: dragging ? wash : "#fff",
+          transition: "border-color 120ms ease, background-color 120ms ease",
+          "&:hover": disabled ? undefined : { borderColor: muted },
           cursor: disabled ? "default" : "pointer",
           opacity: disabled ? 0.6 : 1,
         }}
@@ -994,16 +1007,16 @@ function ImageField({
             <ImageDropIcon />
           </Box>
         )}
-        <Typography variant="body2" sx={{ color: "#1F2937", fontWeight: 500, textAlign: "center" }}>
+        <Typography variant="body2" sx={{ color: ink, fontWeight: 500, textAlign: "center" }}>
           {multiple ? "Drop your files here, or " : "Drop your file here, or "}
           <Box
             component="span"
-            sx={{ color: "primary.main", textDecoration: "underline" }}
+            sx={{ color: ink, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}
           >
             browse
           </Box>
         </Typography>
-        <Typography variant="caption" sx={{ color: "#9AA3B2", textAlign: "center" }}>
+        <Typography variant="caption" sx={{ color: subtle, textAlign: "center" }}>
           {multiple
             ? `${maxCount ? `Up to ${maxCount}. ` : ""}JPG/PNG/WebP ≤5MB · MP4/WebM ≤50MB · all new files ≤100MB total`
             : "JPG/PNG/WebP ≤5MB · MP4/WebM ≤50MB · all new files ≤100MB total"}
@@ -1035,7 +1048,8 @@ function Preview({
         justifyContent: "center",
         height: multiple ? 160 : 140,
         borderRadius: cornerRadius,
-        bgcolor: "#fff",
+        border: cardBorder,
+        bgcolor: canvas,
         overflow: "hidden",
       }}
     >
@@ -1087,7 +1101,7 @@ function Preview({
           p: 0,
           border: 0,
           borderRadius: "50%",
-          bgcolor: "rgba(23, 23, 23, 0.72)",
+          bgcolor: scrim,
           color: "#fff",
           cursor: "pointer",
           lineHeight: "24px",
@@ -1107,8 +1121,8 @@ function ImageDropIcon() {
       aria-hidden
       sx={{ width: 48, height: 40, mb: 0.5 }}
     >
-      <rect x="8" y="10" width="28" height="22" rx="4" fill="#E4DEFF" />
-      <rect x="14" y="6" width="28" height="22" rx="4" fill="#7B61FF" />
+      <rect x="8" y="10" width="28" height="22" rx="4" fill={line} />
+      <rect x="14" y="6" width="28" height="22" rx="4" fill={ink} />
       <circle cx="22" cy="13" r="2.2" fill="#FFF" />
       <path d="M16 24.5 22.2 17.8l4.4 4.6 3.2-3.2L36 24.5v1.2H16v-1.2Z" fill="#FFF" />
     </Box>

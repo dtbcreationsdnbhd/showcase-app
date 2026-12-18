@@ -12,7 +12,7 @@ import { useState, useTransition } from "react";
 
 import { deleteShowcaseProject } from "@/app/(office)/projects/actions";
 import NoticeSnackbar, { type AuthNotice } from "@/components/NoticeSnackbar";
-import { cornerRadius } from "@/lib/ui";
+import { cornerRadius, rowDangerActionSx } from "@/lib/ui";
 
 export default function DeleteProjectButton({
   id,
@@ -58,16 +58,7 @@ export default function DeleteProjectButton({
           setError(null);
           setOpen(true);
         }}
-        sx={{
-          width: 32,
-          height: 32,
-          color: "#2A2A2A",
-          "&:hover": { bgcolor: "#F4F1FB" },
-          "&.Mui-focusVisible": {
-            outline: "2px solid #7B61FF",
-            outlineOffset: 2,
-          },
-        }}
+        sx={rowDangerActionSx}
       >
         <DeleteOutlinedIcon sx={{ fontSize: 18 }} />
       </IconButton>
@@ -85,7 +76,7 @@ export default function DeleteProjectButton({
         }}
       >
         <Box sx={{ px: 3, pt: 3, pb: 1 }}>
-          <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}>
+          <Typography variant="h6">
             Delete
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

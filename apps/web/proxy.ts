@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, LOCALE_HEADER, PATHNAME_HEADER } from "@/lib/locale";
 import { roleOf } from "@/lib/roles";
-import { getSupabaseEnv } from "@/lib/supabase/env";
+import { authCookieOptions, getSupabaseEnv } from "@/lib/supabase/env";
 
 function isChinesePath(pathname: string): boolean {
   return pathname === "/zh" || pathname.startsWith("/zh/");
@@ -46,6 +46,7 @@ export async function proxy(request: NextRequest) {
   try {
     const { url, key } = getSupabaseEnv();
     const supabase = createServerClient(url, key, {
+      cookieOptions: authCookieOptions,
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -69,7 +70,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const { pathname } = request.nextUrl;
-  if (barePath(pathname) === "/account" && roleOf(account) !== "user") {
+  if (barePath(pathname) === "/review" && roleOf(account) !== "user") {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = isChinesePath(pathname) ? "/zh/login" : "/login";
     redirectUrl.search = "";

@@ -15,7 +15,7 @@ import Underline from "@tiptap/extension-underline";
 import { useEffect, useState } from "react";
 
 import { toEditorHtml } from "@/lib/rich-text";
-import { cornerRadius } from "@/lib/ui";
+import { canvas, cardBorder, cornerRadius, faint, ink, line, muted, wash } from "@/lib/ui";
 
 export default function RichTextField({
   name,
@@ -74,7 +74,7 @@ export default function RichTextField({
           display: "block",
           mb: 0.75,
           fontWeight: 500,
-          color: "rgba(0, 0, 0, 0.6)",
+          color: muted,
         }}
       >
         {label}
@@ -83,17 +83,13 @@ export default function RichTextField({
       <Box
         sx={{
           border: "1px solid",
-          borderColor: "rgba(0, 0, 0, 0.23)",
+          borderColor: line,
           borderRadius: cornerRadius,
           overflow: "hidden",
           bgcolor: disabled ? "action.disabledBackground" : "#fff",
-          "&:hover": disabled
-            ? undefined
-            : { borderColor: "rgba(0, 0, 0, 0.87)" },
+          "&:hover": disabled ? undefined : { borderColor: faint },
           "&:focus-within": {
-            borderColor: "primary.main",
-            borderWidth: 2,
-            m: "-1px",
+            borderColor: ink,
           },
         }}
       >
@@ -102,9 +98,9 @@ export default function RichTextField({
           spacing={0.25}
           sx={{
             px: 0.5,
-            py: 0.25,
-            borderBottom: "1px solid #E6E1F2",
-            bgcolor: "#F8F6FC",
+            py: 0.5,
+            borderBottom: cardBorder,
+            bgcolor: canvas,
           }}
         >
           <ToolbarButton
@@ -159,7 +155,7 @@ export default function RichTextField({
               fontFamily: "inherit",
               fontSize: "0.875rem",
               lineHeight: 1.6,
-              color: "rgba(0, 0, 0, 0.87)",
+              color: ink,
             },
             "& .project-rich-text-editor p": { m: 0, mb: 1 },
             "& .project-rich-text-editor p:last-child": { mb: 0 },
@@ -206,9 +202,10 @@ function ToolbarButton({
       disabled={disabled}
       onClick={onClick}
       sx={{
-        borderRadius: 1,
-        color: active ? "primary.main" : "text.secondary",
-        bgcolor: active ? "rgba(103, 80, 164, 0.12)" : "transparent",
+        borderRadius: "6px",
+        color: active ? "#fff" : muted,
+        bgcolor: active ? ink : "transparent",
+        "&:hover": { bgcolor: active ? ink : wash, color: active ? "#fff" : ink },
       }}
     >
       {children}

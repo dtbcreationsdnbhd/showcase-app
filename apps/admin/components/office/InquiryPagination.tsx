@@ -40,7 +40,7 @@ export default function InquiryPagination({
         push(inquiryPageHref(1, filters, Number(event.target.value)));
       }}
       rowsPerPageOptions={[...INQUIRY_PAGE_SIZES]}
-      sx={{ px: 4 }}
+      sx={{ px: 2 }}
     />
   );
 }

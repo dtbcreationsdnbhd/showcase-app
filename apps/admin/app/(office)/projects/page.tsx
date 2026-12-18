@@ -54,12 +54,7 @@ export default async function ProjectsPage({
                 justifyContent: "space-between",
               }}
             >
-              <Typography
-                variant="h5"
-                sx={{ fontWeight: 600, letterSpacing: "-0.01em" }}
-              >
-                Showcase Project
-              </Typography>
+              <Typography variant="h5">Project</Typography>
               <CreateProjectButton />
             </Box>
             <ProjectSearch query={query} pageSize={pageSize} />

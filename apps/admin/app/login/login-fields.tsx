@@ -7,16 +7,12 @@ import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 
-import { cornerRadius } from "@/lib/ui";
+import { ink } from "@/lib/ui";
 
 const fieldSx = {
-  "& .MuiOutlinedInput-root": {
-    borderRadius: cornerRadius,
-    bgcolor: "#fff",
-  },
   "& input:-webkit-autofill": {
     WebkitBoxShadow: "0 0 0 100px #fff inset",
-    WebkitTextFillColor: "#171717",
+    WebkitTextFillColor: ink,
   },
 };
 

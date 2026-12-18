@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { signOutAccount } from "@/app/review/actions";
 import BrandLogo from "@/components/landing/BrandLogo";
 import CenterHashLink from "@/components/landing/CenterHashLink";
 import LanguageSwitch from "@/components/landing/LanguageSwitch";
@@ -48,16 +49,19 @@ function ArrowRightIcon() {
 export default async function Navbar({
   logoSrc,
   hrefPrefix,
-  projects,
+  projects = [],
+  account = false,
 }: {
   logoSrc: string | null;
   /** Overrides the home-page prefix. Omitted pages follow the current locale path. */
   hrefPrefix?: string;
-  projects: readonly ShowcaseProject[];
+  projects?: readonly ShowcaseProject[];
+  /** Signed-in pages keep the logo, the language switch, and a logout button. */
+  account?: boolean;
 }) {
   const locale = await getLocale();
   const pathname = await getRequestPathname();
-  const telegram = telegramHref(await listContactLinks());
+  const telegram = account ? "" : telegramHref(await listContactLinks());
   const prefix = hrefPrefix ?? homeHashPrefix(pathname);
   const copy = chromeCopy(locale);
   const headerFont =
@@ -165,6 +169,7 @@ export default async function Navbar({
           )}
         </Box>
 
+        {account ? null : (
         <Box
           component="nav"
           aria-label="Primary"
@@ -297,6 +302,7 @@ export default async function Navbar({
             </Typography>
           </Box>
         </Box>
+        )}
 
         <Box
           sx={{
@@ -307,6 +313,58 @@ export default async function Navbar({
             flexShrink: 0,
           }}
         >
+          {account ? (
+            <Box component="form" action={signOutAccount}>
+              <Box
+                component="button"
+                type="submit"
+                className="hover-grow"
+                sx={{
+                  boxSizing: "border-box",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "16px",
+                  height: 52,
+                  pl: "22px",
+                  pr: "6px",
+                  border: 0,
+                  ...goldButtonSx,
+                  borderRadius: "9999px",
+                  cursor: "pointer",
+                  flexShrink: 0,
+                  "&:focus-visible": { outline: "2px solid #FFE7A3", outlineOffset: 3 },
+                }}
+              >
+                <Typography
+                  component="span"
+                  sx={{
+                    ...headerFont,
+                    fontSize: ctaFontSize,
+                    lineHeight: "22px",
+                    fontWeight: 600,
+                    color: GOLD_INK,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {copy.logout}
+                </Typography>
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 40,
+                    height: 40,
+                    flexShrink: 0,
+                    background: GOLD_INK,
+                    borderRadius: "99px",
+                  }}
+                >
+                  <ArrowRightIcon />
+                </Box>
+              </Box>
+            </Box>
+          ) : (
           <Box
             component="a"
             href={telegram}
@@ -374,9 +432,10 @@ export default async function Navbar({
             >
               <ArrowRightIcon />
             </Box>
+            </Box>
           </Box>
-          </Box>
-          <Box sx={{ ml: "40px", mr: "-40px" }}>
+          )}
+          <Box sx={account ? { ml: "28px" } : { ml: "40px", mr: "-40px" }}>
             <LanguageSwitch
               locale={locale}
               pathname={pathname}

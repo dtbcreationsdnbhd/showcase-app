@@ -7,6 +7,15 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import { formatInquiryDate, type Inquiry } from "@/lib/inquiries";
+import {
+  cardBorder,
+  emptyStateSx,
+  ink,
+  muted,
+  tableFrameSx,
+  tableHeaderBarSx,
+  wash,
+} from "@/lib/ui";
 
 const columns = [
   "No",
@@ -21,12 +30,6 @@ const columns = [
 const tableSx = {
   width: "100%",
   tableLayout: "fixed",
-};
-
-const headerCellSx = {
-  fontWeight: 700,
-  color: "#171717",
-  borderBottomColor: "#E4E0EE",
 };
 
 const scrollGutterSx = {
@@ -53,31 +56,21 @@ export default function InquiriesTable({
 }) {
   if (rows.length === 0) {
     return (
-      <Typography variant="body2" color="text.secondary" sx={{ px: 4, py: 3 }}>
+      <Typography variant="body2" color="text.secondary" sx={emptyStateSx}>
         {emptyLabel}
       </Typography>
     );
   }
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        minHeight: 0,
-        flex: 1,
-        flexDirection: "column",
-        pl: 4,
-        pr: 1,
-        pt: 3,
-      }}
-    >
-      <Box sx={scrollGutterSx}>
+    <Box sx={tableFrameSx}>
+      <Box sx={{ ...scrollGutterSx, ...tableHeaderBarSx }}>
         <Table aria-hidden sx={tableSx}>
           <Cols />
           <TableHead>
             <TableRow>
               {columns.map((label) => (
-                <TableCell key={label} sx={headerCellSx}>
+                <TableCell key={label}>
                   {label}
                 </TableCell>
               ))}
@@ -151,8 +144,8 @@ function SplitValue({
 function ValueChip({ label, tone }: { label: string; tone: "telegram" | "source" }) {
   const colors =
     tone === "telegram"
-      ? { bgcolor: "#F4F1FB", color: "#5B4B8A" }
-      : { bgcolor: "#E7F6EF", color: "#1F7A4D" };
+      ? { bgcolor: wash, color: ink, border: cardBorder }
+      : { bgcolor: "#fff", color: muted, border: cardBorder };
 
   return (
     <Box
@@ -163,12 +156,12 @@ function ValueChip({ label, tone }: { label: string; tone: "telegram" | "source"
         maxWidth: "50%",
         overflow: "hidden",
         px: 1,
-        py: 0.25,
         borderRadius: "999px",
+        border: colors.border,
         bgcolor: colors.bgcolor,
         color: colors.color,
         fontSize: 12,
-        fontWeight: 600,
+        fontWeight: 500,
         lineHeight: "20px",
         textOverflow: "ellipsis",
         whiteSpace: "nowrap",
